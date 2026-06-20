@@ -10,7 +10,10 @@ type TagFrame struct {
 
 type TagFrameFlags struct {
 	IsReadonly bool
+}
 
+func (frame TagFrame) String() string {
+	return fmt.Sprintf("FrameID=%s,Size=%d", frame.FrameID, frame.Size)
 }
 
 func parseTagFrameFlags(statusFlags byte, _ byte) TagFrameFlags {
@@ -19,29 +22,29 @@ func parseTagFrameFlags(statusFlags byte, _ byte) TagFrameFlags {
 	}
 }
 
-func ParseTagFrame(b []byte) (*TagFrame, error) {
+func ParseTagFrame(b []byte) (TagFrame, error) {
 	if length := len(b); length != 10 {
-		return nil, fmt.Errorf("expected length '10', actual length '%d'", length)
+		return TagFrame{}, fmt.Errorf("expected length '10', actual length '%d'", length)
 	}
 
 	bID := b[0:4]
 	ID := string(bID)
 	for _, c := range ID {
 		if ((c < 'A' || c > 'Z') && (c < '0' || c > '9')) {
-			return nil, fmt.Errorf("invalid frame ID: %q", ID)
+			return TagFrame{}, fmt.Errorf("invalid frame ID: %q", ID)
 		}
 	}
 
 	bSize := b[4:8]
 	size, err := ParseSize(bSize)
 	if err != nil {
-		return nil, err
+		return TagFrame{}, err
 	}
 
 	statusFlags := b[8]
 	formatFlags := b[9]
 
-	return &TagFrame{
+	return TagFrame{
 		FrameID: ID,
 		Size: size,
 		Flags: parseTagFrameFlags(statusFlags, formatFlags),
