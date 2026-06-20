@@ -1,0 +1,51 @@
+package id3
+
+import "fmt"
+
+type TagFrame struct {
+	FrameID string
+	Size uint32
+	Flags TagFrameFlags
+}
+
+type TagFrameFlags struct {
+	IsReadonly bool
+
+}
+
+func parseTagFrameFlags(statusFlags byte, _ byte) TagFrameFlags {
+	return TagFrameFlags{
+		IsReadonly: (statusFlags >> 5) & 1 == 1,
+	}
+}
+
+func ParseTagFrame(b []byte) (*TagFrame, error) {
+	if length := len(b); length != 10 {
+		return nil, fmt.Errorf("expected length '10', actual length '%d'", length)
+	}
+
+	bID := b[0:4]
+	ID := string(bID)
+	for _, c := range ID {
+		if ((c < 'A' || c > 'Z') && (c < '0' || c > '9')) {
+			return nil, fmt.Errorf("invalid frame ID: %q", ID)
+		}
+	}
+
+	bSize := b[4:8]
+	size, err := ParseSize(bSize)
+	if err != nil {
+		return nil, err
+	}
+
+	statusFlags := b[8]
+	formatFlags := b[9]
+
+	return &TagFrame{
+		FrameID: ID,
+		Size: size,
+		Flags: parseTagFrameFlags(statusFlags, formatFlags),
+	}, nil
+} 
+
+
