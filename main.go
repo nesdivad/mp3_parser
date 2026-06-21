@@ -8,7 +8,7 @@ import (
 	"strings"
 )
 
-var rootDir = "./U"
+var rootDir = "./test"
 
 func check(err error) {
 	if err != nil {
@@ -16,20 +16,14 @@ func check(err error) {
 	}
 }
 
-func readMP3File(path string, dirEntry os.DirEntry) (*os.File, error) {
-	fileInfo, err := dirEntry.Info()
-	check(err)
-
-	if fileInfo.IsDir() {
-		return nil, fmt.Errorf("dirEntry is a directory")
-	}
-
+// Reads the file from the path and checks if it's an mp3-file
+func readMP3File(path string, fileInfo os.FileInfo) (*os.File, error) {
 	isMP3 := strings.HasSuffix(fileInfo.Name(), ".mp3")
 	if !isMP3 {
 		return nil, fmt.Errorf("the file is not an mp3 file")
 	}
 
-	return os.Open(filepath.Join(path, fileInfo.Name()))
+	return os.Open(path)
 }
 
 func findNextFrame(file []byte, start, end int) int {
@@ -96,26 +90,47 @@ func createTags(file *os.File, header id3.ID3Header) []id3.BaseTag {
 	return baseTags
 }
 
+func extractTagsFromMP3Files(entries []os.DirEntry, relativePath string) []id3.BaseTag {
+	var tags = make([]id3.BaseTag, 0)
+	for _, dirEntry := range entries {
+		fileInfo, err := dirEntry.Info()
+		check(err)
+
+		path := filepath.Join(relativePath, fileInfo.Name())
+		fmt.Printf("Current path: %s\n", path)
+
+		if fileInfo.IsDir() {
+			dirEntries, err := os.ReadDir(path)
+			check(err)
+			fmt.Printf("File is directory: %s\n", fileInfo.Name())
+
+			tags = append(tags, extractTagsFromMP3Files(dirEntries, path)...)
+		} else {
+			file, err := readMP3File(path, fileInfo)
+			if err != nil {
+				fmt.Println(err)
+				continue
+			}
+
+			defer file.Close()
+
+			header := createHeader(file)
+
+			tags = append(tags, createTags(file, header)...)
+		}
+	}
+
+	return tags
+}
+
 func main() {
 	dir, err := os.ReadDir(rootDir)
 	check(err)
 
-	for _, dirEntry := range dir {
-		file, err := readMP3File(rootDir, dirEntry)
-		if err != nil {
-			fmt.Println(err)
-			continue
-		}
+	tags := extractTagsFromMP3Files(dir, rootDir)
 
-		defer file.Close()
-
-		header := createHeader(file)
-
-		tags := createTags(file, header)
-
-		for i, v := range tags {
-			fmt.Printf("index %d: %s\n", i, v)
-		}
+	for i, v := range tags {
+		fmt.Printf("index %d: %s\n", i, v)
 	}
 }
 
