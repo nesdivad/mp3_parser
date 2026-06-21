@@ -1,6 +1,7 @@
 package id3
 
 type BaseTag interface {
+	Tag() string
 	Value() any
 	String() string
 }

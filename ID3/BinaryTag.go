@@ -3,8 +3,12 @@ package id3
 import "fmt"
 
 type BinaryTag struct {
-	Tag string
+	Type string
 	Data []byte
+}
+
+func (tag BinaryTag) Tag() string {
+	return tag.Type
 }
 
 func (tag BinaryTag) Value() any {
@@ -12,9 +16,9 @@ func (tag BinaryTag) Value() any {
 }
 
 func (tag BinaryTag) String() string {
-	return fmt.Sprintf("Tag=%s,Data=%s", tag.Tag, string(tag.Data))
+	return fmt.Sprintf("Tag=%s,Data=%s", tag.Type, string(tag.Data))
 }
 
 func NewBinaryTag(frame TagFrame, data []byte) BaseTag {
-	return &BinaryTag{Tag: frame.FrameID, Data: data}
+	return &BinaryTag{Type: frame.FrameID, Data: data}
 }

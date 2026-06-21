@@ -1,15 +1,12 @@
 // Package id3 contains modules for ID3 spec. in MP3-files
 package id3
 
-import (
-	"fmt"
-	v3 "mp3id3/ID3/v3"
-)
+import "fmt"
 
 type ID3Header struct {
 	Identifier string
 	Version ID3Version
-	Flags v3.ID3Flags
+	Flags ID3Flags
 	Size uint32
 }
 
@@ -22,7 +19,7 @@ func ParseHeader(b []byte) (*ID3Header, error) {
 		return nil, fmt.Errorf("expected header length: 10, actual length: %d", headerLength)
 	}
 	
-	bIdentifier := b[0:3]
+	bIdentifier := b[:3]
 	var identifier string
 	if identifier = string(bIdentifier); identifier != "ID3" {
 		return nil, fmt.Errorf("expected identifier: 'ID3', actual identifier: '%s'", identifier)
@@ -31,15 +28,13 @@ func ParseHeader(b []byte) (*ID3Header, error) {
 	bMajorVersion := b[3]
 	_ = b[4] // Minor version
 	version := parseVersion(bMajorVersion)
-	switch version {
-	case Undefined:
+
+	if version == Undefined {
 		return nil, fmt.Errorf("version is not supported, expected version '%d' or '%d'", V3, V4)
-	case V4:
-		return nil, fmt.Errorf("version '%d' is not yet implemented", V4)
 	}
 
 	bFlags := b[5]
-	flags := v3.ParseFlags(bFlags)
+	flags := ParseFlags(bFlags)
 
 	bSize := b[6:10]
 	size, err := ParseSize(bSize)

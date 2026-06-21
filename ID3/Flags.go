@@ -1,4 +1,4 @@
-package v3
+package id3
 
 import "fmt"
 
