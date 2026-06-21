@@ -5,9 +5,9 @@ import "fmt"
 
 type ID3Header struct {
 	Identifier string
-	Version ID3Version
-	Flags ID3Flags
-	Size uint32
+	Version    ID3Version
+	Flags      ID3Flags
+	Size       uint32
 }
 
 func (header *ID3Header) String() string {
@@ -18,7 +18,7 @@ func ParseHeader(b []byte) (*ID3Header, error) {
 	if headerLength := len(b); headerLength != 10 {
 		return nil, fmt.Errorf("expected header length: 10, actual length: %d", headerLength)
 	}
-	
+
 	bIdentifier := b[:3]
 	var identifier string
 	if identifier = string(bIdentifier); identifier != "ID3" {
@@ -44,9 +44,9 @@ func ParseHeader(b []byte) (*ID3Header, error) {
 
 	return &ID3Header{
 		Identifier: identifier,
-		Version: version,
-		Flags: flags,
-		Size: size,
+		Version:    version,
+		Flags:      flags,
+		Size:       size,
 	}, nil
 }
 
@@ -57,6 +57,5 @@ func ParseSize(b []byte) (uint32, error) {
 
 	b0, b1, b2, b3 := b[0], b[1], b[2], b[3]
 
-	return uint32(b0 & 0x7F) << 21 | uint32(b1 & 0x7F) << 14 | uint32(b2 & 0x7F) << 7 | uint32(b3 & 0x7F), nil
+	return uint32(b0&0x7F)<<21 | uint32(b1&0x7F)<<14 | uint32(b2&0x7F)<<7 | uint32(b3&0x7F), nil
 }
-

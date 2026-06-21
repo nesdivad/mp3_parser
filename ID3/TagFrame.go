@@ -4,8 +4,8 @@ import "fmt"
 
 type TagFrame struct {
 	FrameID string
-	Size uint32
-	Flags TagFrameFlags
+	Size    uint32
+	Flags   TagFrameFlags
 }
 
 type TagFrameFlags struct {
@@ -18,7 +18,7 @@ func (frame TagFrame) String() string {
 
 func parseTagFrameFlags(statusFlags byte, _ byte) TagFrameFlags {
 	return TagFrameFlags{
-		IsReadonly: (statusFlags >> 5) & 1 == 1,
+		IsReadonly: (statusFlags>>5)&1 == 1,
 	}
 }
 
@@ -27,10 +27,10 @@ func ParseTagFrame(b []byte) (TagFrame, error) {
 		return TagFrame{}, fmt.Errorf("expected length '10', actual length '%d'", length)
 	}
 
-	bID := b[0:4]
+	bID := b[:4]
 	ID := string(bID)
 	for _, c := range ID {
-		if ((c < 'A' || c > 'Z') && (c < '0' || c > '9')) {
+		if (c < 'A' || c > 'Z') && (c < '0' || c > '9') {
 			return TagFrame{}, fmt.Errorf("invalid frame ID: %q", ID)
 		}
 	}
@@ -46,9 +46,7 @@ func ParseTagFrame(b []byte) (TagFrame, error) {
 
 	return TagFrame{
 		FrameID: ID,
-		Size: size,
-		Flags: parseTagFrameFlags(statusFlags, formatFlags),
+		Size:    size,
+		Flags:   parseTagFrameFlags(statusFlags, formatFlags),
 	}, nil
-} 
-
-
+}

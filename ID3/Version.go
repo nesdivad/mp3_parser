@@ -3,8 +3,8 @@ package id3
 type ID3Version int
 
 const (
-	V3 ID3Version = 3
-	V4 ID3Version = 4
+	V3        ID3Version = 3
+	V4        ID3Version = 4
 	Undefined ID3Version = -1
 )
 

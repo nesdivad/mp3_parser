@@ -9,12 +9,12 @@ import (
 )
 
 type APICTag struct {
-	Type string
+	Type         string
 	TextEncoding byte
-	MimeType string
-	PictureType PictureType
-	Description string
-	PictureData []byte
+	MimeType     string
+	PictureType  PictureType
+	Description  string
+	PictureData  []byte
 }
 
 func (tag APICTag) Tag() string {
@@ -27,11 +27,11 @@ func (tag APICTag) Value() any {
 
 func (tag APICTag) String() string {
 	return fmt.Sprintf(
-		"Tag=%s,MimeType=%s,Description=%s,PictureType=%s,PictureDataLen=%d", 
-		tag.Type, 
-		tag.MimeType, 
-		tag.Description, 
-		tag.PictureType, 
+		"Tag=%s,MimeType=%s,Description=%s,PictureType=%s,PictureDataLen=%d",
+		tag.Type,
+		tag.MimeType,
+		tag.Description,
+		tag.PictureType,
 		len(tag.PictureData),
 	)
 }
@@ -52,12 +52,11 @@ func NewAPICTag(frame TagFrame, data []byte) BaseTag {
 	binary, _ := io.ReadAll(r)
 
 	return &APICTag{
-		Type: frame.FrameID,
+		Type:         frame.FrameID,
 		TextEncoding: textEncoding,
-		MimeType: mimeType,
-		PictureType: PictureType(pictureType),
-		Description: description,
-		PictureData: binary,
+		MimeType:     mimeType,
+		PictureType:  PictureType(pictureType),
+		Description:  description,
+		PictureData:  binary,
 	}
 }
-

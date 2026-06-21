@@ -2,6 +2,7 @@ package main
 
 import (
 	"fmt"
+	domain "mp3id3/Domain"
 	id3 "mp3id3/ID3"
 	"os"
 	"path/filepath"
@@ -27,14 +28,14 @@ func readMP3File(path string, fileInfo os.FileInfo) (*os.File, error) {
 }
 
 func findNextFrame(file []byte, start, end int) int {
-	end = min(end, len(file) - 4)
+	end = min(end, len(file)-4)
 
-    for i := start; i <= end; i++ {
+	for i := start; i <= end; i++ {
 		if _, ok := id3.SupportedTags[string(file[i:i+4])]; ok {
 			return i
 		}
-    }
-    return end
+	}
+	return end
 }
 
 func createHeader(file *os.File) id3.ID3Header {
@@ -45,7 +46,7 @@ func createHeader(file *os.File) id3.ID3Header {
 	header, err := id3.ParseHeader(bHeader)
 	check(err)
 	fmt.Println(header.String())
-	
+
 	if header.Flags.ExtendedHeader {
 		panic("extended header is not yet implemented")
 	}
@@ -56,14 +57,13 @@ func createHeader(file *os.File) id3.ID3Header {
 func createTags(file *os.File, header id3.ID3Header) []id3.BaseTag {
 	baseTags := make([]id3.BaseTag, 0)
 	bTags := make([]byte, header.Size)
-	n, err := file.Read(bTags)
+	_, err := file.Read(bTags)
 	check(err)
-	fmt.Printf("Number of bytes read: %d\n", n)
 
 	end := len(bTags)
 
-	for pos := 10; pos+10 <= end; {
-		frame, err := id3.ParseTagFrame(bTags[pos:pos+10])
+	for pos := 0; pos+10 <= end; {
+		frame, err := id3.ParseTagFrame(bTags[pos : pos+10])
 		if err != nil {
 			pos = findNextFrame(bTags, pos+1, end)
 			continue
@@ -90,8 +90,8 @@ func createTags(file *os.File, header id3.ID3Header) []id3.BaseTag {
 	return baseTags
 }
 
-func extractTagsFromMP3Files(entries []os.DirEntry, relativePath string) []id3.BaseTag {
-	var tags = make([]id3.BaseTag, 0)
+func extractTagsFromMP3Files(entries []os.DirEntry, relativePath string) []domain.Track {
+	var tracks = make([]domain.Track, 0)
 	for _, dirEntry := range entries {
 		fileInfo, err := dirEntry.Info()
 		check(err)
@@ -104,7 +104,7 @@ func extractTagsFromMP3Files(entries []os.DirEntry, relativePath string) []id3.B
 			check(err)
 			fmt.Printf("File is directory: %s\n", fileInfo.Name())
 
-			tags = append(tags, extractTagsFromMP3Files(dirEntries, path)...)
+			tracks = append(tracks, extractTagsFromMP3Files(dirEntries, path)...)
 		} else {
 			file, err := readMP3File(path, fileInfo)
 			if err != nil {
@@ -115,22 +115,21 @@ func extractTagsFromMP3Files(entries []os.DirEntry, relativePath string) []id3.B
 			defer file.Close()
 
 			header := createHeader(file)
-
-			tags = append(tags, createTags(file, header)...)
+			tags := createTags(file, header)
+			tracks = append(tracks, domain.NewTrack(tags))
 		}
 	}
 
-	return tags
+	return tracks
 }
 
 func main() {
 	dir, err := os.ReadDir(rootDir)
 	check(err)
 
-	tags := extractTagsFromMP3Files(dir, rootDir)
+	tracks := extractTagsFromMP3Files(dir, rootDir)
 
-	for i, v := range tags {
-		fmt.Printf("index %d: %s\n", i, v)
+	for _, v := range tracks {
+		fmt.Println(v.String())
 	}
 }
-

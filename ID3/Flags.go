@@ -4,8 +4,8 @@ import "fmt"
 
 type ID3Flags struct {
 	Unsynchronisation bool
-	ExtendedHeader bool
-	Experimental bool
+	ExtendedHeader    bool
+	Experimental      bool
 }
 
 func (flags ID3Flags) String() string {
@@ -15,8 +15,8 @@ func (flags ID3Flags) String() string {
 func ParseFlags(b byte) ID3Flags {
 	return ID3Flags{
 		Unsynchronisation: hasBit(b, 7),
-		ExtendedHeader: hasBit(b, 6),
-		Experimental: hasBit(b, 5),
+		ExtendedHeader:    hasBit(b, 6),
+		Experimental:      hasBit(b, 5),
 	}
 }
 
