@@ -19,6 +19,11 @@ func (tag TextTag) String() string {
 	return fmt.Sprintf("Tag=%s,Data=%s", tag.Type, tag.Data)
 }
 
-func NewTextTag(frame TagFrame, data []byte) BaseTag {
-	return &TextTag{Type: frame.FrameID, Data: string(data)}
+func NewTextTag(header ID3Header, frame TagFrame, data []byte) BaseTag {
+	decoder := getDecoder(header)
+	str, err := decoder.DecodeText(data)
+	if err != nil {
+		str = string(data)
+	}
+	return &TextTag{Type: frame.FrameID, Data: str}
 }

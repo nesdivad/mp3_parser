@@ -9,7 +9,7 @@ import (
 	"strings"
 )
 
-var rootDir = "./test"
+var rootDir = "/Users/kristoffer/Music/iTunes/iTunes Media/Music/Arooj Aftab"
 
 func check(err error) {
 	if err != nil {
@@ -45,7 +45,6 @@ func createHeader(file *os.File) id3.ID3Header {
 
 	header, err := id3.ParseHeader(bHeader)
 	check(err)
-	fmt.Println(header.String())
 
 	if header.Flags.ExtendedHeader {
 		panic("extended header is not yet implemented")
@@ -83,7 +82,7 @@ func createTags(file *os.File, header id3.ID3Header) []id3.BaseTag {
 		content := bTags[posAndHeader : posAndHeader+actualSize]
 		pos = nextPos
 
-		tag := ctor(frame, content)
+		tag := ctor(header, frame, content)
 		baseTags = append(baseTags, tag)
 	}
 
@@ -97,7 +96,6 @@ func extractTagsFromMP3Files(entries []os.DirEntry, relativePath string) []domai
 		check(err)
 
 		path := filepath.Join(relativePath, fileInfo.Name())
-		fmt.Printf("Current path: %s\n", path)
 
 		if fileInfo.IsDir() {
 			dirEntries, err := os.ReadDir(path)

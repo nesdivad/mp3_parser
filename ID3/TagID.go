@@ -6,58 +6,58 @@ type BaseTag interface {
 	String() string
 }
 
-var SupportedTags = map[string]func(TagFrame, []byte) BaseTag{
+var SupportedTags = map[string]func(ID3Header, TagFrame, []byte) BaseTag{
 	// ===== Core Metadata (Vanligste) =====
-	"TIT1": NewTextTag,   // Content group description
-	"TIT2": NewTextTag,   // Title/songname/content description
-	"TIT3": NewTextTag,   // Subtitle/Description refinement
-	"TALB": NewTextTag,   // Album/Movie/Show title
-	"TPE1": NewTextTag,   // Lead performer(s)/Soloist(s)
-	"TPE2": NewTextTag,   // Band/orchestra/accompaniment
-	"TPE3": NewTextTag,   // Conductor/performer refinement
-	"TPE4": NewTextTag,   // Interpreted, remixed, or otherwise modified by
-	"TCOM": NewTextTag,   // Composer
-	"TCON": NewTextTag,   // Content type (Genre)
-	"TYER": NewNumberTag, // Year
-	"TRCK": NewNumberTag, // Track number/Position in set
-	"TLEN": NewTextTag,   // Length
-	"TCOP": NewTextTag,   // Copyright message
-	"TENC": NewTextTag,   // Encoded by
-	"TPUB": NewTextTag,   // Publisher
-	"TSRC": NewTextTag,   // ISRC
+	"TIT1": NewTextSliceTag, // Content group description
+	"TIT2": NewTextSliceTag, // Title/songname/content description
+	"TIT3": NewTextSliceTag, // Subtitle/Description refinement
+	"TALB": NewTextSliceTag, // Album/Movie/Show title
+	"TPE1": NewTextSliceTag, // Lead performer(s)/Soloist(s)
+	"TPE2": NewTextSliceTag, // Band/orchestra/accompaniment
+	"TPE3": NewTextSliceTag, // Conductor/performer refinement
+	"TPE4": NewTextSliceTag, // Interpreted, remixed, or otherwise modified by
+	"TCOM": NewTextSliceTag, // Composer
+	"TCON": NewTextSliceTag, // Content type (Genre)
+	"TYER": NewTextSliceTag, // Year
+	"TRCK": NewTextSliceTag, // Track number/Position in set
+	"TLEN": NewTextSliceTag, // Length
+	"TCOP": NewTextSliceTag, // Copyright message
+	"TENC": NewTextSliceTag, // Encoded by
+	"TPUB": NewTextSliceTag, // Publisher
+	"TSRC": NewTextSliceTag, // ISRC
 
 	// ===== Tekst =====
-	"COMM": NewTextTag, // Comments
-	"USLT": NewTextTag, // Unsynchronized lyric/text transcription
-	"SYLT": NewTextTag, // Synchronized lyric/text
-	"TEXT": NewTextTag, // Lyricist/Text writer
-	"TXXX": NewTextTag, // User defined text information frame
+	"COMM": NewTextTag,        // Comments
+	"USLT": NewTextTag,        // Unsynchronized lyric/text transcription
+	"SYLT": NewTextTag,        // Synchronized lyric/text
+	"TEXT": NewTextSliceTag,   // Lyricist/Text writer
+	"TXXX": NewUserDefinedTag, // User defined text information frame
 
 	// ===== Teknisk =====
-	"TBPM": NewNumberTag, // BPM (beats per minute)
-	"TKEY": NewTextTag,   // Initial key
-	"TMED": NewTextTag,   // Media type
-	"TDAT": NewTextTag,   // Date
-	"TIME": NewTextTag,   // Time
-	"TFLT": NewTextTag,   // File type
-	"TSSE": NewTextTag,   // Software/Hardware and settings used for encoding
-	"TSIZ": NewTextTag,   // Size
-	"TDLY": NewTextTag,   // Playlist delay
-	"TRDA": NewTextTag,   // Recording dates
-	"TOAL": NewTextTag,   // Original album/movie/show title
-	"TOFN": NewTextTag,   // Original filename
-	"TOLY": NewTextTag,   // Original lyricist(s)/text writer(s)
-	"TOPE": NewTextTag,   // Original artist(s)/performer(s)
-	"TORY": NewTextTag,   // Original release year
-	"TOWN": NewTextTag,   // File owner/licensee
-	"TPOS": NewTextTag,   // Part of a set
-	"TRSN": NewTextTag,   // Internet radio station name
-	"TRSO": NewTextTag,   // Internet radio station owner
-	"TLAN": NewTextTag,   // Language(s)
-	"PCNT": NewNumberTag, // Play counter
-	"POPM": NewTextTag,   // Popularimeter
-	"MCDI": NewTextTag,   // Music CD identifier
-	"UFID": NewTextTag,   // Unique file identifier
+	"TBPM": NewTextSliceTag,   // BPM (beats per minute)
+	"TKEY": NewTextSliceTag,   // Initial key
+	"TMED": NewTextSliceTag,   // Media type
+	"TDAT": NewTextSliceTag,   // Date
+	"TIME": NewTextSliceTag,   // Time
+	"TFLT": NewTextSliceTag,   // File type
+	"TSSE": NewTextSliceTag,   // Software/Hardware and settings used for encoding
+	"TSIZ": NewTextSliceTag,   // Size
+	"TDLY": NewTextSliceTag,   // Playlist delay
+	"TRDA": NewTextSliceTag,   // Recording dates
+	"TOAL": NewTextSliceTag,   // Original album/movie/show title
+	"TOFN": NewTextSliceTag,   // Original filename
+	"TOLY": NewTextSliceTag,   // Original lyricist(s)/text writer(s)
+	"TOPE": NewTextSliceTag,   // Original artist(s)/performer(s)
+	"TORY": NewTextSliceTag,   // Original release year
+	"TOWN": NewTextSliceTag,   // File owner/licensee
+	"TPOS": NewTextSliceTag,   // Part of a set
+	"TRSN": NewTextSliceTag,   // Internet radio station name
+	"TRSO": NewTextSliceTag,   // Internet radio station owner
+	"TLAN": NewTextSliceTag,   // Language(s)
+	"PCNT": NewPlayCounterTag, // Play counter
+	"POPM": NewTextTag,        // Popularimeter
+	"MCDI": NewTextTag,        // Music CD identifier
+	"UFID": NewTextTag,        // Unique file identifier
 
 	// ===== Bilder =====
 	"APIC": NewAPICTag, // Attached picture

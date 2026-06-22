@@ -1,0 +1,23 @@
+package id3
+
+import (
+	v3 "mp3id3/ID3/V3"
+	v4 "mp3id3/ID3/V4"
+)
+
+type ID3v2TextDecoder interface {
+	DecodeText(data []byte) (string, error)
+	SplitFrameValues(frameName string, data string) ([]string, error)
+}
+
+func getDecoder(header ID3Header) ID3v2TextDecoder {
+	var decoder ID3v2TextDecoder
+	switch header.Version {
+	case V3:
+		decoder = v3.ID3v23Decoder{}
+	case V4:
+		decoder = v4.ID3v24Decoder{}
+	}
+
+	return decoder
+}

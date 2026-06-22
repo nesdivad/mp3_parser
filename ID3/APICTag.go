@@ -36,7 +36,7 @@ func (tag APICTag) String() string {
 	)
 }
 
-func NewAPICTag(frame TagFrame, data []byte) BaseTag {
+func NewAPICTag(header ID3Header, frame TagFrame, data []byte) BaseTag {
 	r := bufio.NewReader(bytes.NewReader(data))
 
 	textEncoding, _ := r.ReadByte()

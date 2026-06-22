@@ -2,3 +2,4 @@ mp3id3
 *.mp3
 *.jpg
 .DS_Store
+*.xml

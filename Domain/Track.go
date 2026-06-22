@@ -4,10 +4,11 @@ package domain
 import (
 	"fmt"
 	id3 "mp3id3/ID3"
+	"strings"
 )
 
 type Track struct {
-	ID             string
+	ISRC             string
 	Title          string
 	Artist         Artist
 	Album          Album
@@ -15,24 +16,47 @@ type Track struct {
 	Length         string
 	Comment        string
 	Lyrics         string
-	PlayCounter    string
+	PlayCounter    int
 	Year           string
 	TrackPosition  string
 	Genre          string
+	Date string
+	Label string
 	AdditionalTags []id3.BaseTag
 }
 
 func (track Track) String() string {
 	return fmt.Sprintf(
-		"ID=%s,Title=%s,Artist=%s,Album=%s,AlbumCover=%s,PlayCounter=%s,Year=%s",
-		track.ID,
+		"🎵 TRACK DETAILS\n"+
+			"  ├─ ISRC:        %s\n"+
+			"  ├─ Title:       %s\n"+
+			"  ├─ Artist:      %s\n"+
+			"  ├─ Album:       %s\n"+
+			"  ├─ Play Count:  %d\n"+
+			"  ├─ Year/Date:   %s (%s)\n"+
+			"  └─ Album Cover: %s",
+		track.ISRC,
 		track.Title,
 		track.Artist.String(),
 		track.Album.String(),
-		track.AlbumCover.String(),
 		track.PlayCounter,
 		track.Year,
+		track.Date,
+		track.AlbumCover.String(),
 	)
+}
+
+func (track *Track) enrichFromAdditionalTags() {
+	for _, tag := range track.AdditionalTags {
+		switch val := tag.(type) {
+		case *id3.UserDefinedTag:
+			if track.ISRC == "" && val.Key == "ISRC" {
+				track.ISRC = val.Data
+			} else if track.Label == "" && val.Key == "LABEL" {
+				track.Label = val.Data
+			}
+		}
+	}
 }
 
 func NewTrack(tags []id3.BaseTag) Track {
@@ -42,33 +66,33 @@ func NewTrack(tags []id3.BaseTag) Track {
 		switch val := tag.(type) {
 		case *id3.TextTag:
 			switch val.Tag() {
-			case "TSRC":
-				track.ID = val.Data
-			case "TIT2":
-				track.Title = val.Data
-			case "TALB":
-				track.Album.Name = val.Data
-			case "TPE1":
-				artist.LeadPerformer = val.Data
-			case "TPE2":
-				artist.Band = val.Data
 			case "COMM":
 				track.Comment = val.Data
-			case "TCON":
-				track.Genre = val.Data
 			case "USLT":
 				track.Lyrics = val.Data
 			default:
 				track.AdditionalTags = append(track.AdditionalTags, val)
 			}
-		case *id3.NumberTag:
+		case *id3.TextSliceTag:
 			switch val.Tag() {
-			case "PCNT":
-				track.PlayCounter = val.Data
+			case "TSRC":
+				track.ISRC = strings.Join(val.Data, "/")
+			case "TIT2":
+				track.Title = strings.Join(val.Data, "/")
+			case "TALB":
+				track.Album.Name = strings.Join(val.Data, "/")
+			case "TPE1":
+				artist.LeadPerformer = strings.Join(val.Data, "/")
+			case "TPE2":
+				artist.Band = strings.Join(val.Data, "/")
+			case "TCON":
+				track.Genre = strings.Join(val.Data, "/")
 			case "TYER":
-				track.Year = val.Data
+				track.Year = strings.Join(val.Data, "/")
 			case "TRCK":
-				track.TrackPosition = val.Data
+				track.TrackPosition = strings.Join(val.Data, "/")
+			case "TDAT":
+				track.Date = strings.Join(val.Data, "/")
 			default:
 				track.AdditionalTags = append(track.AdditionalTags, val)
 			}
@@ -76,6 +100,16 @@ func NewTrack(tags []id3.BaseTag) Track {
 			track.AlbumCover.Data = val.PictureData
 			track.AlbumCover.MimeType = val.MimeType
 			track.AlbumCover.Description = val.Description
+		case *id3.PlayCounterTag:
+			switch val.Tag() {
+			case "PCNT":
+				track.PlayCounter = val.Data
+			default:
+				track.AdditionalTags = append(track.AdditionalTags, val)
+			}
+		case *id3.UserDefinedTag:
+			track.AdditionalTags = append(track.AdditionalTags, val)
+
 		default:
 			track.AdditionalTags = append(track.AdditionalTags, val)
 		}
@@ -83,6 +117,8 @@ func NewTrack(tags []id3.BaseTag) Track {
 
 	track.Artist = artist
 	track.Album.Artist = artist
+
+	track.enrichFromAdditionalTags()
 
 	return track
 }
