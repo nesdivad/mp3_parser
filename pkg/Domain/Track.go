@@ -3,7 +3,7 @@ package domain
 
 import (
 	"fmt"
-	id3 "mp3id3/pkg/id3"
+	id3 "mp3id3/pkg/ID3"
 	"strings"
 )
 

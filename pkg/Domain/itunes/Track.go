@@ -104,10 +104,8 @@ func CreateTrack(d *Dict) (Track, error) {
 
 func (t Track) String() string {
 	var buf bytes.Buffer
-	// Oppretter en tabwriter: minste bredde=0, tab-størrelse=4, padding=2, pad-karakter=' '
 	w := tabwriter.NewWriter(&buf, 0, 4, 2, ' ', 0)
 
-	// Tittel og hovedinfo
 	fmt.Fprintf(w, "🎵 TRACK INFO\t\n")
 	fmt.Fprintf(w, "-------------\t\n")
 	fmt.Fprintf(w, "ID:\t%d\n", t.TrackID)
@@ -116,26 +114,22 @@ func (t Track) String() string {
 	fmt.Fprintf(w, "Album:\t%s\n", t.Album)
 	fmt.Fprintf(w, "Sjanger:\t%s\n", t.Genre)
 
-	// Tekniske detaljer
 	fmt.Fprintf(w, "\n🛠️ TEKNISK\t\n")
 	fmt.Fprintf(w, "----------\t\n")
 	fmt.Fprintf(w, "Format:\t%s\n", t.Kind)
 	fmt.Fprintf(w, "BPM:\t%d\n", t.BPM)
 	fmt.Fprintf(w, "Bitrate:\t%d kbps\n", t.BitRate)
 
-	// Spillehistorikk
 	fmt.Fprintf(w, "\n📊 STATISTIKK\t\n")
 	fmt.Fprintf(w, "-------------\t\n")
 	fmt.Fprintf(w, "Avspillinger:\t%d\n", t.PlayCount)
 	fmt.Fprintf(w, "Sist spilt:\t%s\n", t.PlayDateUTC)
 	fmt.Fprintf(w, "Hoppet over:\t%d ganger\n", t.SkipCount)
 
-	// Filplassering
 	fmt.Fprintf(w, "\n📂 FIL\t\n")
 	fmt.Fprintf(w, "------\t\n")
 	fmt.Fprintf(w, "Sti:\t%s\n", t.Location)
 
-	// Flush tvinger tabwriter til å regne ut kolonnebreddene og skrive til bufferen
 	w.Flush()
 
 	return buf.String()

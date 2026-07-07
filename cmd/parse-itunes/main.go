@@ -3,40 +3,55 @@ package main
 import (
 	"cmp"
 	"encoding/xml"
-	"fmt"
+	"flag"
 	"io"
+	"log"
 	"mp3id3/pkg/Domain/itunes"
 	"os"
 	"slices"
 )
 
-func main() {
-	file, err := os.Open("./Bibliotek.xml")
+func check(err error) {
 	if err != nil {
 		panic(err)
 	}
+}
+
+var pathFlag string
+
+func init() {
+	flag.StringVar(&pathFlag, "path", "", "The path for the Library.xml-file")
+	flag.Parse()
+}
+
+func validateFlags() {
+	if pathFlag == "" {
+		flag.Usage()
+		os.Exit(1)
+	}
+}
+
+func main() {
+	validateFlags()
+
+	file, err := os.Open(pathFlag)
+	check(err)
 
 	defer file.Close()
 
 	contents, err := io.ReadAll(file)
-	if err != nil {
-		panic(err)
-	}
+	check(err)
 
 	var plist itunes.Plist
 	err = xml.Unmarshal(contents, &plist)
-	if err != nil {
-		panic(err)
-	}
+	check(err)
 
 	tracks, err := plist.ParseTracks()
-	if err != nil {
-		panic(err)
-	}
+	check(err)
 
 	slices.SortFunc(tracks, func(a, b itunes.Track) int {
 		return cmp.Compare(b.PlayCount, a.PlayCount)
 	})
 
-	fmt.Printf("tracks: %v\n", tracks[:10])
+	log.Printf("tracks: %v\n", tracks[:10])
 }

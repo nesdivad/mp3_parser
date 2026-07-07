@@ -1,15 +1,16 @@
 package main
 
 import (
+	"encoding/json"
+	"flag"
 	"fmt"
+	"log"
 	domain "mp3id3/pkg/Domain"
-	id3 "mp3id3/pkg/id3"
+	id3 "mp3id3/pkg/ID3"
 	"os"
 	"path/filepath"
 	"strings"
 )
-
-var rootDir = "/Users/kristoffer/Music/iTunes/iTunes Media/Music/Arooj Aftab"
 
 func check(err error) {
 	if err != nil {
@@ -70,7 +71,7 @@ func createTags(file *os.File, header id3.ID3Header) []id3.BaseTag {
 
 		ctor, supported := id3.SupportedTags[frame.FrameID]
 		if !supported || frame.Size > uint32(end-pos-10) {
-			fmt.Printf("Unsupported frame: %s\n", frame.FrameID)
+			log.Printf("Unsupported frame: %s\n", frame.FrameID)
 			pos = findNextFrame(bTags, pos+1, end)
 			continue
 		}
@@ -100,13 +101,13 @@ func extractTagsFromMP3Files(entries []os.DirEntry, relativePath string) []domai
 		if fileInfo.IsDir() {
 			dirEntries, err := os.ReadDir(path)
 			check(err)
-			fmt.Printf("File is directory: %s\n", fileInfo.Name())
+			log.Printf("File is directory: %s\n", fileInfo.Name())
 
 			tracks = append(tracks, extractTagsFromMP3Files(dirEntries, path)...)
 		} else {
 			file, err := readMP3File(path, fileInfo)
 			if err != nil {
-				fmt.Println(err)
+				log.Print(err)
 				continue
 			}
 
@@ -121,13 +122,44 @@ func extractTagsFromMP3Files(entries []os.DirEntry, relativePath string) []domai
 	return tracks
 }
 
+var pathFlag string
+var outputFlag string
+
+func init() {
+	flag.StringVar(&pathFlag, "path", "", "The root directory for which to start scanning for mp3-files")
+	flag.StringVar(&outputFlag, "output", "", "Store the output in a file. Defaults to stdout")
+
+	flag.Parse()
+}
+
+func validateFlags() {
+	if pathFlag == "" {
+		flag.Usage()
+		os.Exit(1)
+	}
+}
+
+func writeResult(result any) {
+	b, err := json.MarshalIndent(result, "", "  ")
+	if outputFlag == "" {
+		check(err)
+
+		_, err = fmt.Fprint(os.Stdout, string(b))
+		check(err)
+	} else {
+		err = os.WriteFile(outputFlag, b, 0644)
+		log.Printf("Wrote to: %s", outputFlag)
+		check(err)
+	}
+}
+
 func main() {
-	dir, err := os.ReadDir(rootDir)
+	validateFlags()
+
+	dir, err := os.ReadDir(pathFlag)
 	check(err)
 
-	tracks := extractTagsFromMP3Files(dir, rootDir)
+	tracks := extractTagsFromMP3Files(dir, pathFlag)
 
-	for _, v := range tracks {
-		fmt.Println(v.String())
-	}
+	writeResult(tracks)
 }
