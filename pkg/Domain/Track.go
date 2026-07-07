@@ -3,12 +3,12 @@ package domain
 
 import (
 	"fmt"
-	id3 "mp3id3/ID3"
+	id3 "mp3id3/pkg/id3"
 	"strings"
 )
 
 type Track struct {
-	ISRC             string
+	ISRC           string
 	Title          string
 	Artist         Artist
 	Album          Album
@@ -20,8 +20,8 @@ type Track struct {
 	Year           string
 	TrackPosition  string
 	Genre          string
-	Date string
-	Label string
+	Date           string
+	Label          string
 	AdditionalTags []id3.BaseTag
 }
 

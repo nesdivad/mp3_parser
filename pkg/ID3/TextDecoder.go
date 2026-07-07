@@ -1,8 +1,8 @@
 package id3
 
 import (
-	v3 "mp3id3/ID3/V3"
-	v4 "mp3id3/ID3/V4"
+	v3 "mp3id3/pkg/ID3/V3"
+	v4 "mp3id3/pkg/ID3/V4"
 )
 
 type ID3v2TextDecoder interface {
