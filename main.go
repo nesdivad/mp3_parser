@@ -1,11 +1,16 @@
 package main
 
 import (
+	"cmp"
+	"encoding/xml"
 	"fmt"
+	"io"
 	domain "mp3id3/Domain"
+	"mp3id3/Domain/itunes"
 	id3 "mp3id3/ID3"
 	"os"
 	"path/filepath"
+	"slices"
 	"strings"
 )
 
@@ -122,12 +127,32 @@ func extractTagsFromMP3Files(entries []os.DirEntry, relativePath string) []domai
 }
 
 func main() {
-	dir, err := os.ReadDir(rootDir)
-	check(err)
-
-	tracks := extractTagsFromMP3Files(dir, rootDir)
-
-	for _, v := range tracks {
-		fmt.Println(v.String())
+	file, err := os.Open("./Bibliotek.xml")
+	if err != nil {
+		panic(err)
 	}
+
+	defer file.Close()
+
+	contents, err := io.ReadAll(file)
+	if err != nil {
+		panic(err)
+	}
+
+	var plist itunes.Plist
+	err = xml.Unmarshal(contents, &plist)
+	if err != nil {
+		panic(err)
+	}
+
+	tracks, err := plist.ParseTracks()
+	if err != nil {
+		panic(err)
+	}
+
+	slices.SortFunc(tracks, func(a, b itunes.Track) int {
+		return cmp.Compare(b.PlayCount, a.PlayCount)
+	})
+
+	fmt.Printf("tracks: %v\n", tracks[:10])
 }
