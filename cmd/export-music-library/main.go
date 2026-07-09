@@ -34,26 +34,37 @@ func main() {
 
 	log.Printf("Exporting library to the following path: %s", targetPath)
 
-	script := `
-			set posixPath to system attribute "EXPORT_PATH"
-			set macPath to (POSIX file posixPath) as text
-
-			tell application "Music"
-					try
-							with timeout of 300 seconds
-									export library to file macPath format XML
-							end timeout
-					on error errMsg
-							log errMsg
-							error errMsg
-					end try
-			end tell
-	`
-
-	cmd := exec.Command("osascript", "-e", script)
+	scriptLines := []string{
+		`set posixPath to system attribute "EXPORT_PATH"`,
+		`tell application "Music" to activate`,
+		`delay 1`,
+		`tell application "System Events"`,
+		`    tell process "Music"`,
+		`        -- Åpne Arkiv -> Bibliotek -> Eksporter bibliotek...`,
+		`        click menu item "Eksporter bibliotek…" of menu 1 of menu item "Bibliotek" of menu 1 of menu bar item "Arkiv" of menu bar 1`,
+		`        delay 1.5`,
+		`        -- Åpne "Gå til mappe"-dialogen i lagringsvinduet`,
+		`        keystroke "g" using {command down, shift down}`,
+		`        delay 1`,
+		`        -- Skriv inn stien og trykk Enter`,
+		`        set value of text field 1 of sheet 1 of window 1 to posixPath`,
+		`        delay 0.5`,
+		`        keystroke return`,
+		`        delay 1`,
+		`        -- Trykk på Lagre`,
+		`        keystroke return`,
+		`    end tell`,
+		`end tell`,
+	}
+    // Vi bygger argumentene dynamically ved å legge til "-e" foran hver eneste linje
+    args := []string{}
+    for _, line := range scriptLines {
+        args = append(args, "-e", line)
+    }
+	cmd := exec.Command("osascript", args...)
 	cmd.Env = append(os.Environ(), fmt.Sprintf("EXPORT_PATH=%s", targetPath))
 
-	cmd.Stderr = os.Stdout
+	cmd.Stderr = os.Stderr
 	cmd.Stdout = os.Stdout
 
 	if err := cmd.Run(); err != nil {
