@@ -8,21 +8,21 @@ import (
 )
 
 type Track struct {
-	ISRC           string
-	Title          string
-	Artist         Artist
-	Album          Album
-	AlbumCover     AlbumCover
-	Length         string
-	Comment        string
-	Lyrics         string
-	PlayCounter    int
-	Year           string
-	TrackPosition  string
-	Genre          string
-	Date           string
-	Label          string
-	AdditionalTags []id3.BaseTag
+	ISRC           string        `json:"isrc"`
+	Title          string        `json:"title"`
+	Artist         Artist        `json:"artist"`
+	Album          Album         `json:"album"`
+	AlbumCover     AlbumCover    `json:"albumCover"`
+	Length         string        `json:"length"`
+	Comment        string        `json:"comment"`
+	Lyrics         string        `json:"lyrics"`
+	PlayCounter    int           `json:"playCounter"`
+	Year           string        `json:"year"`
+	TrackPosition  string        `json:"trackPosition"`
+	Genre          string        `json:"genre"`
+	Date           string        `json:"date"`
+	Label          string        `json:"label"`
+	AdditionalTags []id3.BaseTag `json:"additionalTags"`
 }
 
 func (track Track) String() string {

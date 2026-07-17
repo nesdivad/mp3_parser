@@ -6,9 +6,9 @@ import (
 )
 
 type UserDefinedTag struct {
-	Type string
-	Key  string
-	Data string
+	Type string `json:"type"`
+	Key  string `json:"key"`
+	Data string `json:"data"`
 }
 
 var userDefinedTags = []string{

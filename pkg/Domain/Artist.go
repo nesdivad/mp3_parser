@@ -3,8 +3,8 @@ package domain
 import "fmt"
 
 type Artist struct {
-	LeadPerformer string
-	Band          string
+	LeadPerformer string `json:"leadPerformer"`
+	Band          string `json:"band"`
 }
 
 func (artist Artist) String() string {

@@ -6,8 +6,8 @@ import (
 )
 
 type TextSliceTag struct {
-	Type string
-	Data []string
+	Type string   `json:"type"`
+	Data []string `json:"data"`
 }
 
 func (tag TextSliceTag) Tag() string {

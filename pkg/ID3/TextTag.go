@@ -3,8 +3,8 @@ package id3
 import "fmt"
 
 type TextTag struct {
-	Type string
-	Data string
+	Type string `json:"type"`
+	Data string `json:"data"`
 }
 
 func (tag TextTag) Tag() string {

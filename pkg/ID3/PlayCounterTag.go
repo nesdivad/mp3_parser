@@ -6,8 +6,8 @@ import (
 )
 
 type PlayCounterTag struct {
-	Type string
-	Data int
+	Type string `json:"type"`
+	Data int    `json:"data"`
 }
 
 func (tag PlayCounterTag) Tag() string {
