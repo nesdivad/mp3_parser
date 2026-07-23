@@ -22,7 +22,7 @@ func (decoder ID3v23Decoder) DecodeText(data []byte) (string, error) {
 
 	switch encodingByte {
 	case 0x00:
-		return string(textBytes), nil
+		return string(bytes.TrimRight(textBytes, "\x00")), nil
 	case 0x01:
 		decoder := unicode.UTF16(unicode.BigEndian, unicode.UseBOM).NewDecoder()
 		reader := decoder.Reader(bytes.NewReader(textBytes))
