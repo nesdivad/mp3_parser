@@ -21,3 +21,12 @@ func getDecoder(header ID3Header) ID3v2TextDecoder {
 
 	return decoder
 }
+
+func decodeText(header ID3Header, data []byte) string {
+	text, err := getDecoder(header).DecodeText(data)
+	if err != nil {
+		return string(data)
+	}
+
+	return text
+}

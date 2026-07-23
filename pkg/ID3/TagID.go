@@ -6,7 +6,9 @@ type BaseTag interface {
 	String() string
 }
 
-var SupportedTags = map[string]func(ID3Header, TagFrame, []byte) BaseTag{
+type TagFactory func(ID3Header, TagFrame, []byte) BaseTag
+
+var SupportedTags = map[string]TagFactory{
 	// ===== Core Metadata (Vanligste) =====
 	"TIT1": NewTextSliceTag, // Content group description
 	"TIT2": NewTextSliceTag, // Title/songname/content description
@@ -18,7 +20,7 @@ var SupportedTags = map[string]func(ID3Header, TagFrame, []byte) BaseTag{
 	"TPE4": NewTextSliceTag, // Interpreted, remixed, or otherwise modified by
 	"TCOM": NewTextSliceTag, // Composer
 	"TCON": NewTextSliceTag, // Content type (Genre)
-	"TYER": NewTextSliceTag, // Year
+	"TYER": NewNumberTag,    // Year
 	"TRCK": NewTextSliceTag, // Track number/Position in set
 	"TLEN": NewTextSliceTag, // Length
 	"TCOP": NewTextSliceTag, // Copyright message

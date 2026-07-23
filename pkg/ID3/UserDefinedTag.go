@@ -39,11 +39,7 @@ func tagIsValid(data string) (key string, valid bool) {
 }
 
 func NewUserDefinedTag(header ID3Header, frame TagFrame, data []byte) BaseTag {
-	decoder := getDecoder(header)
-	str, err := decoder.DecodeText(data)
-	if err != nil {
-		str = string(data)
-	}
+	str := decodeText(header, data)
 
 	var key, value string
 	key, valid := tagIsValid(str)

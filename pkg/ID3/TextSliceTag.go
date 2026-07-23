@@ -24,10 +24,7 @@ func (tag TextSliceTag) String() string {
 
 func NewTextSliceTag(header ID3Header, frame TagFrame, data []byte) BaseTag {
 	decoder := getDecoder(header)
-	str, err := decoder.DecodeText(data)
-	if err != nil {
-		str = string(data)
-	}
+	str := decodeText(header, data)
 
 	texts, err := decoder.SplitFrameValues(frame.FrameID, str)
 	if err != nil {

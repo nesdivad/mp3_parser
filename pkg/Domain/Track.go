@@ -4,6 +4,7 @@ package domain
 import (
 	"fmt"
 	id3 "mp3id3/pkg/ID3"
+	"strconv"
 	"strings"
 )
 
@@ -17,8 +18,9 @@ type Track struct {
 	Comment        string        `json:"comment"`
 	Lyrics         string        `json:"lyrics"`
 	PlayCounter    int           `json:"playCounter"`
-	Year           string        `json:"year"`
-	TrackPosition  string        `json:"trackPosition"`
+	Year           int           `json:"year"`
+	TrackPosition  int           `json:"trackPosition"`
+	TrackTotal     int           `json:"trackTotal"`
 	Genre          string        `json:"genre"`
 	Date           string        `json:"date"`
 	Label          string        `json:"label"`
@@ -33,7 +35,7 @@ func (track Track) String() string {
 			"  ├─ Artist:      %s\n"+
 			"  ├─ Album:       %s\n"+
 			"  ├─ Play Count:  %d\n"+
-			"  ├─ Year/Date:   %s (%s)\n"+
+			"  ├─ Year/Date:   %d (%s)\n"+
 			"  └─ Album Cover: %s",
 		track.ISRC,
 		track.Title,
@@ -87,10 +89,10 @@ func NewTrack(tags []id3.BaseTag) Track {
 				artist.Band = strings.Join(val.Data, "/")
 			case "TCON":
 				track.Genre = strings.Join(val.Data, "/")
-			case "TYER":
-				track.Year = strings.Join(val.Data, "/")
 			case "TRCK":
-				track.TrackPosition = strings.Join(val.Data, "/")
+				position, total, _ := strings.Cut(strings.Join(val.Data, "/"), "/")
+				track.TrackPosition, _ = strconv.Atoi(strings.Trim(position, " \t\r\n\x00"))
+				track.TrackTotal, _ = strconv.Atoi(strings.Trim(total, " \t\r\n\x00"))
 			case "TDAT":
 				track.Date = strings.Join(val.Data, "/")
 			default:
@@ -104,6 +106,13 @@ func NewTrack(tags []id3.BaseTag) Track {
 			switch val.Tag() {
 			case "PCNT":
 				track.PlayCounter = val.Data
+			default:
+				track.AdditionalTags = append(track.AdditionalTags, val)
+			}
+		case *id3.NumberTag:
+			switch val.Tag() {
+			case "TYER":
+				track.Year = val.Data
 			default:
 				track.AdditionalTags = append(track.AdditionalTags, val)
 			}

@@ -20,10 +20,5 @@ func (tag TextTag) String() string {
 }
 
 func NewTextTag(header ID3Header, frame TagFrame, data []byte) BaseTag {
-	decoder := getDecoder(header)
-	str, err := decoder.DecodeText(data)
-	if err != nil {
-		str = string(data)
-	}
-	return &TextTag{Type: frame.FrameID, Data: str}
+	return &TextTag{Type: frame.FrameID, Data: decodeText(header, data)}
 }
