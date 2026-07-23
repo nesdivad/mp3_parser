@@ -8,7 +8,6 @@ import (
 	domain "mp3id3/pkg/Domain"
 	id3 "mp3id3/pkg/ID3"
 	"os"
-	"path/filepath"
 	"strings"
 )
 
@@ -18,7 +17,6 @@ func check(err error) {
 	}
 }
 
-// Reads the file from the path and checks if it's an mp3-file
 func readMP3File(path string, fileInfo os.FileInfo) (*os.File, error) {
 	isMP3 := strings.HasSuffix(fileInfo.Name(), ".mp3")
 	if !isMP3 {
@@ -90,36 +88,21 @@ func createTags(file *os.File, header id3.ID3Header) []id3.BaseTag {
 	return baseTags
 }
 
-func extractTagsFromMP3Files(entries []os.DirEntry, relativePath string) []domain.Track {
-	var tracks = make([]domain.Track, 0)
-	for _, dirEntry := range entries {
-		fileInfo, err := dirEntry.Info()
-		check(err)
-
-		path := filepath.Join(relativePath, fileInfo.Name())
-
-		if fileInfo.IsDir() {
-			dirEntries, err := os.ReadDir(path)
-			check(err)
-			log.Printf("File is directory: %s\n", fileInfo.Name())
-
-			tracks = append(tracks, extractTagsFromMP3Files(dirEntries, path)...)
-		} else {
-			file, err := readMP3File(path, fileInfo)
-			if err != nil {
-				log.Print(err)
-				continue
-			}
-
-			defer file.Close()
-
-			header := createHeader(file)
-			tags := createTags(file, header)
-			tracks = append(tracks, domain.NewTrack(tags))
-		}
+func extractTagsFromMP3File(entry os.FileInfo, relativePath string) domain.Track {
+	if entry.IsDir() {
+		log.Fatalf("File is directory: %s\n", entry.Name())
 	}
 
-	return tracks
+	file, err := readMP3File(relativePath, entry)
+	if err != nil {
+		log.Fatal(err)
+	}
+
+	defer file.Close()
+
+	header := createHeader(file)
+	tags := createTags(file, header)
+	return domain.NewTrack(tags)
 }
 
 var pathFlag string
@@ -144,7 +127,7 @@ func writeResult(result any) {
 	if outputFlag == "" {
 		check(err)
 
-		_, err = fmt.Fprint(os.Stdout, string(b))
+		_, err = fmt.Fprint(os.Stdout, string(b) + "\n")
 		check(err)
 	} else {
 		err = os.WriteFile(outputFlag, b, 0644)
@@ -156,10 +139,10 @@ func writeResult(result any) {
 func main() {
 	validateFlags()
 
-	dir, err := os.ReadDir(pathFlag)
+	fileInfo, err := os.Stat(pathFlag)
 	check(err)
 
-	tracks := extractTagsFromMP3Files(dir, pathFlag)
+	track := extractTagsFromMP3File(fileInfo, pathFlag)
 
-	writeResult(tracks)
+	writeResult(track)
 }
