@@ -14,7 +14,7 @@ type Track struct {
 	Artist         Artist        `json:"artist"`
 	Album          Album         `json:"album"`
 	AlbumCover     AlbumCover    `json:"albumCover"`
-	Length         string        `json:"length"`
+	Length         int           `json:"length"`
 	Comment        string        `json:"comment"`
 	Lyrics         string        `json:"lyrics"`
 	PlayCounter    int           `json:"playCounter"`
