@@ -16,7 +16,7 @@ type Track struct {
 	AlbumCover     AlbumCover    `json:"albumCover"`
 	Length         int           `json:"length"`
 	Comment        Comment       `json:"comment"`
-	Lyrics         string        `json:"lyrics"`
+	Lyrics         Lyrics        `json:"lyrics"`
 	PlayCounter    int           `json:"playCounter"`
 	Year           int           `json:"year"`
 	TrackPosition  int           `json:"trackPosition"`
@@ -73,10 +73,10 @@ func NewTrack(tags []id3.BaseTag) Track {
 			default:
 				track.AdditionalTags = append(track.AdditionalTags, val)
 			}
-		case *id3.TextTag:
+		case *id3.LyricsTag:
 			switch val.Tag() {
 			case "USLT":
-				track.Lyrics = val.Data
+				track.Lyrics = NewLyrics(val.Data, val.Language, val.Description)
 			default:
 				track.AdditionalTags = append(track.AdditionalTags, val)
 			}

@@ -30,7 +30,7 @@ var SupportedTags = map[string]TagFactory{
 
 	// ===== Tekst =====
 	"COMM": NewCommentsTag,    // Comments
-	"USLT": NewTextTag,        // Unsynchronized lyric/text transcription
+	"USLT": NewLyricsTag,      // Unsynchronized lyric/text transcription
 	"SYLT": NewTextTag,        // Synchronized lyric/text
 	"TEXT": NewTextSliceTag,   // Lyricist/Text writer
 	"TXXX": NewUserDefinedTag, // User defined text information frame
