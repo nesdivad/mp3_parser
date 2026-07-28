@@ -29,7 +29,7 @@ var SupportedTags = map[string]TagFactory{
 	"TSRC": NewTextSliceTag, // ISRC
 
 	// ===== Tekst =====
-	"COMM": NewTextTag,        // Comments
+	"COMM": NewCommentsTag,    // Comments
 	"USLT": NewTextTag,        // Unsynchronized lyric/text transcription
 	"SYLT": NewTextTag,        // Synchronized lyric/text
 	"TEXT": NewTextSliceTag,   // Lyricist/Text writer

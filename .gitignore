@@ -4,3 +4,6 @@ main
 *.jpg
 .DS_Store
 *.xml
+
+cmd/parse-mp3/parse-mp3
+cmd/parse-mp3/test.json

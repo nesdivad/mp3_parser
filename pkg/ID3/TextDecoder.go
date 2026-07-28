@@ -1,6 +1,7 @@
 package id3
 
 import (
+	"log"
 	v3 "mp3id3/pkg/ID3/V3"
 	v4 "mp3id3/pkg/ID3/V4"
 )
@@ -11,6 +12,8 @@ type ID3v2TextDecoder interface {
 }
 
 func getDecoder(header ID3Header) ID3v2TextDecoder {
+	log.Printf("Header version: %v", header.Version)
+
 	var decoder ID3v2TextDecoder
 	switch header.Version {
 	case V3:
@@ -23,6 +26,10 @@ func getDecoder(header ID3Header) ID3v2TextDecoder {
 }
 
 func decodeText(header ID3Header, data []byte) string {
+	if len(data) == 0 {
+		return ""
+	}
+
 	text, err := getDecoder(header).DecodeText(data)
 	if err != nil {
 		return string(data)
