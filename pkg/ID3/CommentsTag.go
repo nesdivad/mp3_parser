@@ -13,10 +13,6 @@ func (tag CommentsTag) Tag() string {
 	return tag.Type
 }
 
-func (tag CommentsTag) Value() any {
-	return tag.Data
-}
-
 func (tag CommentsTag) String() string {
 	return fmt.Sprintf("Tag=%s,Data=%s,lang=%s", tag.Type, tag.Data, tag.Language)
 }

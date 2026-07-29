@@ -13,10 +13,6 @@ func (tag LyricsTag) Tag() string {
 	return tag.Type
 }
 
-func (tag LyricsTag) Value() any {
-	return tag.Data
-}
-
 func (tag LyricsTag) String() string {
 	return fmt.Sprintf("Tag=%s,Data=%s,lang=%s", tag.Type, tag.Data, tag.Language)
 }

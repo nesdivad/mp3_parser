@@ -127,7 +127,7 @@ func writeResult(result any) {
 	if outputFlag == "" {
 		check(err)
 
-		_, err = fmt.Fprint(os.Stdout, string(b) + "\n")
+		_, err = fmt.Fprint(os.Stdout, string(b)+"\n")
 		check(err)
 	} else {
 		err = os.WriteFile(outputFlag, b, 0644)

@@ -20,10 +20,6 @@ func (tag UserDefinedTag) Tag() string {
 	return tag.Type
 }
 
-func (tag UserDefinedTag) Value() any {
-	return tag.Data
-}
-
 func (tag UserDefinedTag) String() string {
 	return fmt.Sprintf("Tag=%s,Key=%s,Data=%s", tag.Type, tag.Key, tag.Data)
 }

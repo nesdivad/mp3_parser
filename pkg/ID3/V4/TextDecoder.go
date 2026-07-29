@@ -4,10 +4,8 @@ package v4
 import (
 	"bytes"
 	"fmt"
-	"io"
+	utf16 "mp3id3/pkg/ID3/UTF16"
 	"strings"
-
-	"golang.org/x/text/encoding/unicode"
 )
 
 type ID3v24Decoder struct{}
@@ -20,37 +18,39 @@ func (decoder ID3v24Decoder) DecodeText(data []byte) (string, error) {
 	encodingByte := data[0]
 	textBytes := data[1:]
 
-	var decoded string
 	switch encodingByte {
-	case 0x00:
-		decoded = string(textBytes)
-	case 0x01:
-		decoder := unicode.UTF16(unicode.BigEndian, unicode.UseBOM).NewDecoder()
-		reader := decoder.Reader(bytes.NewReader(textBytes))
-
-		b, err := io.ReadAll(reader)
-		if err != nil {
-			return "", err
-		}
-
-		decoded = string(b)
-	case 0x02:
-		decoder := unicode.UTF16(unicode.BigEndian, unicode.IgnoreBOM).NewDecoder()
-		reader := decoder.Reader(bytes.NewReader(textBytes))
-
-		b, err := io.ReadAll(reader)
-		if err != nil {
-			return "", err
-		}
-
-		decoded = string(b)
-	case 0x03:
-		decoded = string(textBytes)
+	case 0x01, 0x02:
+		return utf16.DecodeUTF16(textBytes, encodingByte)
 	default:
-		decoded = string(textBytes)
+		return string(textBytes), nil
+	}
+}
+
+func (decoder ID3v24Decoder) DecodeString(data []byte, encoding byte) (string, int, error) {
+	switch encoding {
+	case 0x00, 0x03:
+		for i, b := range data {
+			if b == 0x00 {
+				return string(data[:i]), i + 1, nil
+			}
+		}
+
+		return string(data), len(data), nil
+
+	case 0x01, 0x02:
+		for i := 0; i+1 < len(data); i += 2 {
+			if data[i] == 0x00 && data[i+1] == 0x00 {
+				end := i
+				decoded, err := utf16.DecodeUTF16(data[:end], encoding)
+				return decoded, i + 2, err
+			}
+		}
+
+		decoded, err := utf16.DecodeUTF16(data, encoding)
+		return decoded, len(data), err
 	}
 
-	return decoded, nil
+	return "", 0, fmt.Errorf("unsupported encoding")
 }
 
 func (decoder ID3v24Decoder) SplitFrameValues(frameName string, data string) ([]string, error) {

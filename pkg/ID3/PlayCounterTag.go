@@ -14,10 +14,6 @@ func (tag PlayCounterTag) Tag() string {
 	return tag.Type
 }
 
-func (tag PlayCounterTag) Value() any {
-	return tag.Data
-}
-
 func (tag PlayCounterTag) String() string {
 	return fmt.Sprintf("Tag=%s,Data=%d", tag.Type, tag.Data)
 }

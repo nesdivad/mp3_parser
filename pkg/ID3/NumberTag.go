@@ -15,10 +15,6 @@ func (tag NumberTag) Tag() string {
 	return tag.Type
 }
 
-func (tag NumberTag) Value() any {
-	return tag.Data
-}
-
 func (tag NumberTag) String() string {
 	return fmt.Sprintf("Tag=%s,Data=%d", tag.Type, tag.Data)
 }

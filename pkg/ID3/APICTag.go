@@ -21,10 +21,6 @@ func (tag APICTag) Tag() string {
 	return tag.Type
 }
 
-func (tag APICTag) Value() any {
-	return tag.PictureData
-}
-
 func (tag APICTag) String() string {
 	return fmt.Sprintf(
 		"Tag=%s,MimeType=%s,Description=%s,PictureType=%s,PictureDataLen=%d",

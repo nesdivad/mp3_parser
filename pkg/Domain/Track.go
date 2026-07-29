@@ -2,50 +2,29 @@
 package domain
 
 import (
-	"fmt"
 	id3 "mp3id3/pkg/ID3"
 	"strconv"
 	"strings"
 )
 
 type Track struct {
-	ISRC           string        `json:"isrc"`
-	Title          string        `json:"title"`
-	Artist         Artist        `json:"artist"`
-	Album          Album         `json:"album"`
-	AlbumCover     AlbumCover    `json:"albumCover"`
-	Length         int           `json:"length"`
-	Comment        Comment       `json:"comment"`
-	Lyrics         Lyrics        `json:"lyrics"`
-	PlayCounter    int           `json:"playCounter"`
-	Year           int           `json:"year"`
-	TrackPosition  int           `json:"trackPosition"`
-	TrackTotal     int           `json:"trackTotal"`
-	Genre          string        `json:"genre"`
-	Date           string        `json:"date"`
-	Label          string        `json:"label"`
-	AdditionalTags []id3.BaseTag `json:"additionalTags"`
-}
-
-func (track Track) String() string {
-	return fmt.Sprintf(
-		"🎵 TRACK DETAILS\n"+
-			"  ├─ ISRC:        %s\n"+
-			"  ├─ Title:       %s\n"+
-			"  ├─ Artist:      %s\n"+
-			"  ├─ Album:       %s\n"+
-			"  ├─ Play Count:  %d\n"+
-			"  ├─ Year/Date:   %d (%s)\n"+
-			"  └─ Album Cover: %s",
-		track.ISRC,
-		track.Title,
-		track.Artist.String(),
-		track.Album.String(),
-		track.PlayCounter,
-		track.Year,
-		track.Date,
-		track.AlbumCover.String(),
-	)
+	ISRC               string             `json:"isrc"`
+	Title              string             `json:"title"`
+	Artist             Artist             `json:"artist"`
+	Album              Album              `json:"album"`
+	AlbumCover         AlbumCover         `json:"albumCover"`
+	Length             int                `json:"length"`
+	Comment            Comment            `json:"comment"`
+	Lyrics             Lyrics             `json:"lyrics"`
+	SynchronizedLyrics SynchronizedLyrics `json:"synchronizedLyrics"`
+	PlayCounter        int                `json:"playCounter"`
+	Year               int                `json:"year"`
+	TrackPosition      int                `json:"trackPosition"`
+	TrackTotal         int                `json:"trackTotal"`
+	Genre              string             `json:"genre"`
+	Date               string             `json:"date"`
+	Label              string             `json:"label"`
+	AdditionalTags     []id3.BaseTag      `json:"additionalTags"`
 }
 
 func (track *Track) enrichFromAdditionalTags() {
@@ -74,12 +53,9 @@ func NewTrack(tags []id3.BaseTag) Track {
 				track.AdditionalTags = append(track.AdditionalTags, val)
 			}
 		case *id3.LyricsTag:
-			switch val.Tag() {
-			case "USLT":
-				track.Lyrics = NewLyrics(val.Data, val.Language, val.Description)
-			default:
-				track.AdditionalTags = append(track.AdditionalTags, val)
-			}
+			track.Lyrics = NewLyrics(val.Data, val.Language, val.Description)
+		case *id3.SYLTTag:
+			track.SynchronizedLyrics = NewSynchronizedLyrics(val)
 		case *id3.TextSliceTag:
 			switch val.Tag() {
 			case "TSRC":

@@ -7,6 +7,7 @@ import (
 
 type ID3v2TextDecoder interface {
 	DecodeText(data []byte) (string, error)
+	DecodeString(data []byte, encoding byte) (string, int, error)
 	SplitFrameValues(frameName string, data string) ([]string, error)
 }
 

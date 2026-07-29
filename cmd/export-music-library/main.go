@@ -56,11 +56,11 @@ func main() {
 		`    end tell`,
 		`end tell`,
 	}
-    // Vi bygger argumentene dynamically ved å legge til "-e" foran hver eneste linje
-    args := []string{}
-    for _, line := range scriptLines {
-        args = append(args, "-e", line)
-    }
+	// Vi bygger argumentene dynamically ved å legge til "-e" foran hver eneste linje
+	args := []string{}
+	for _, line := range scriptLines {
+		args = append(args, "-e", line)
+	}
 	cmd := exec.Command("osascript", args...)
 	cmd.Env = append(os.Environ(), fmt.Sprintf("EXPORT_PATH=%s", targetPath))
 

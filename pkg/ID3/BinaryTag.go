@@ -11,10 +11,6 @@ func (tag BinaryTag) Tag() string {
 	return tag.Type
 }
 
-func (tag BinaryTag) Value() any {
-	return tag.Data
-}
-
 func (tag BinaryTag) String() string {
 	return fmt.Sprintf("Tag=%s,Data=%s", tag.Type, string(tag.Data))
 }

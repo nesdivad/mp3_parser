@@ -14,10 +14,6 @@ func (tag TextSliceTag) Tag() string {
 	return tag.Type
 }
 
-func (tag TextSliceTag) Value() any {
-	return tag.Data
-}
-
 func (tag TextSliceTag) String() string {
 	return fmt.Sprintf("Tag=%s,Data=%s", tag.Type, strings.Join(tag.Data, ", "))
 }

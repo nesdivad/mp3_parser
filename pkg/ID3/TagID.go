@@ -2,7 +2,6 @@ package id3
 
 type BaseTag interface {
 	Tag() string
-	Value() any
 	String() string
 }
 
@@ -31,7 +30,7 @@ var SupportedTags = map[string]TagFactory{
 	// ===== Tekst =====
 	"COMM": NewCommentsTag,    // Comments
 	"USLT": NewLyricsTag,      // Unsynchronized lyric/text transcription
-	"SYLT": NewTextTag,        // Synchronized lyric/text
+	"SYLT": NewSYLTTag,        // Synchronized lyric/text
 	"TEXT": NewTextSliceTag,   // Lyricist/Text writer
 	"TXXX": NewUserDefinedTag, // User defined text information frame
 
