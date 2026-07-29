@@ -71,16 +71,16 @@ const (
 )
 
 type SynchronizedLyric struct {
-	Timestamp uint32
-	Text      string
+	Timestamp uint32 `json:"timestamp"`
+	Text      string `json:"text"`
 }
 
 type SynchronizedLyrics struct {
-	TimestampFormat string
-	ContentType     string
-	Language        string
-	Description     string
-	Lyrics          []SynchronizedLyric
+	TimestampFormat string              `json:"timestampFormat"`
+	ContentType     string              `json:"contentType"`
+	Language        string              `json:"language"`
+	Description     string              `json:"description"`
+	Lyrics          []SynchronizedLyric `json:"lyrics"`
 }
 
 func NewSynchronizedLyrics(tag *id3.SYLTTag) SynchronizedLyrics {

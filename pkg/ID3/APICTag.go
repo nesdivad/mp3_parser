@@ -1,20 +1,17 @@
 package id3
 
 import (
-	"bufio"
 	"bytes"
 	"fmt"
-	"io"
-	"strings"
 )
 
 type APICTag struct {
-	Type         string
-	TextEncoding byte
-	MimeType     string
-	PictureType  PictureType
-	Description  string
-	PictureData  []byte
+	Type        string
+	Encoding    byte
+	MimeType    string
+	PictureType PictureType
+	Description string
+	PictureData []byte
 }
 
 func (tag APICTag) Tag() string {
@@ -33,26 +30,49 @@ func (tag APICTag) String() string {
 }
 
 func NewAPICTag(header ID3Header, frame TagFrame, data []byte) BaseTag {
-	r := bufio.NewReader(bytes.NewReader(data))
+	decoder := getDecoder(header)
 
-	textEncoding, _ := r.ReadByte()
+	pos := 0
+	if len(data) < 1 {
+		return &APICTag{Type: frame.FrameID}
+	}
 
-	mimeType, _ := r.ReadString(0)
-	mimeType = strings.TrimSuffix(mimeType, "\x00")
+	encoding := data[pos]
+	pos++
 
-	pictureType, _ := r.ReadByte()
+	mimeEnd := bytes.IndexByte(data[pos:], 0)
+	if mimeEnd < 0 {
+		return &APICTag{Type: frame.FrameID}
+	}
 
-	description, _ := r.ReadString(0)
-	description = strings.TrimSuffix(description, "\x00")
+	mimeType := data[pos : pos+mimeEnd]
 
-	binary, _ := io.ReadAll(r)
+	pos += mimeEnd + 1
+	if pos >= len(data) {
+		return &APICTag{Type: frame.FrameID}
+	}
+
+	pictureType := data[pos]
+	pos++
+
+	description, n, err := decoder.DecodeString(data[pos:], encoding)
+	if err != nil {
+		return &APICTag{Type: frame.FrameID}
+	}
+
+	pos += n
+	if pos >= len(data) {
+		return &APICTag{Type: frame.FrameID}
+	}
+
+	pictureData := data[pos:]
 
 	return &APICTag{
-		Type:         frame.FrameID,
-		TextEncoding: textEncoding,
-		MimeType:     mimeType,
-		PictureType:  PictureType(pictureType),
-		Description:  description,
-		PictureData:  binary,
+		Type:        frame.FrameID,
+		Encoding:    encoding,
+		MimeType:    string(mimeType),
+		PictureType: PictureType(pictureType),
+		Description: description,
+		PictureData: pictureData,
 	}
 }
