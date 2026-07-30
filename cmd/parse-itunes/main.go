@@ -1,14 +1,13 @@
 package main
 
 import (
-	"cmp"
+	"encoding/json"
 	"encoding/xml"
 	"flag"
+	"fmt"
 	"io"
-	"log"
 	"mp3id3/pkg/Domain/itunes"
 	"os"
-	"slices"
 )
 
 func check(err error) {
@@ -18,9 +17,11 @@ func check(err error) {
 }
 
 var pathFlag string
+var writeFlag bool
 
 func init() {
 	flag.StringVar(&pathFlag, "path", "", "The path for the Library.xml-file")
+	flag.BoolVar(&writeFlag, "write", false, "Write the results to stdout")
 	flag.Parse()
 }
 
@@ -29,6 +30,14 @@ func validateFlags() {
 		flag.Usage()
 		os.Exit(1)
 	}
+}
+
+func writeStdout(data any) {
+	res, err := json.MarshalIndent(data, "", "  ")
+	check(err)
+
+	_, err = fmt.Fprint(os.Stdout, string(res)+"\n")
+	check(err)
 }
 
 func main() {
@@ -49,9 +58,10 @@ func main() {
 	tracks, err := plist.ParseTracks()
 	check(err)
 
-	slices.SortFunc(tracks, func(a, b itunes.Track) int {
-		return cmp.Compare(b.PlayCount, a.PlayCount)
-	})
-
-	log.Printf("tracks: %v\n", tracks[:10])
+	if writeFlag {
+		writeStdout(tracks)
+	} else {
+		validationResult := itunes.ValidateTracks(tracks)
+		writeStdout(validationResult)
+	}
 }

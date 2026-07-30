@@ -25,6 +25,7 @@ type Track struct {
 	Date               string             `json:"date"`
 	Label              string             `json:"label"`
 	AdditionalTags     []id3.BaseTag      `json:"additionalTags"`
+	FileLocation       string             `json:"fileLocation"`
 }
 
 func (track *Track) enrichFromAdditionalTags() {
