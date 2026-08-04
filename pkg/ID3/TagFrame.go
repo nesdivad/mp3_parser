@@ -1,6 +1,9 @@
 package id3
 
-import "fmt"
+import (
+	"encoding/binary"
+	"fmt"
+)
 
 type TagFrame struct {
 	FrameID string
@@ -22,7 +25,7 @@ func parseTagFrameFlags(statusFlags byte, _ byte) TagFrameFlags {
 	}
 }
 
-func ParseTagFrame(b []byte) (TagFrame, error) {
+func ParseTagFrame(b []byte, version ID3Version) (TagFrame, error) {
 	if length := len(b); length != 10 {
 		return TagFrame{}, fmt.Errorf("expected length '10', actual length '%d'", length)
 	}
@@ -35,10 +38,18 @@ func ParseTagFrame(b []byte) (TagFrame, error) {
 		}
 	}
 
-	bSize := b[4:8]
-	size, err := ParseSize(bSize)
-	if err != nil {
-		return TagFrame{}, err
+	var size uint32
+	switch version {
+	case V3:
+		size = binary.BigEndian.Uint32(b[4:8])
+	case V4:
+		var err error
+		size, err = ParseSize(b[4:8])
+		if err != nil {
+			return TagFrame{}, err
+		}
+	default:
+		return TagFrame{}, fmt.Errorf("unsupported ID3 version: %d", version)
 	}
 
 	statusFlags := b[8]

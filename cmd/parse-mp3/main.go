@@ -61,28 +61,30 @@ func createTags(file *os.File, header id3.ID3Header) []id3.BaseTag {
 	end := len(bTags)
 
 	for pos := 0; pos+10 <= end; {
-		frame, err := id3.ParseTagFrame(bTags[pos : pos+10])
+		frame, err := id3.ParseTagFrame(bTags[pos:pos+10], header.Version)
 		if err != nil {
 			pos = findNextFrame(bTags, pos+1, end)
 			continue
 		}
 
 		ctor, supported := id3.SupportedTags[frame.FrameID]
-		if !supported || frame.Size > uint32(end-pos-10) {
-			log.Printf("Unsupported frame: %s\n", frame.FrameID)
+
+		contentStart := pos + 10
+		contentEnd := contentStart + int(frame.Size)
+		if contentEnd > end {
 			pos = findNextFrame(bTags, pos+1, end)
 			continue
 		}
 
-		posAndHeader := pos + 10
-		nextPos := findNextFrame(bTags, posAndHeader, end)
-		actualSize := nextPos - posAndHeader
+		if !supported {
+			pos = contentEnd
+			continue
+		}
 
-		content := bTags[posAndHeader : posAndHeader+actualSize]
-		pos = nextPos
-
+		content := bTags[contentStart:contentEnd]
 		tag := ctor(header, frame, content)
 		baseTags = append(baseTags, tag)
+		pos = contentEnd
 	}
 
 	return baseTags
@@ -111,8 +113,6 @@ var outputFlag string
 func init() {
 	flag.StringVar(&pathFlag, "path", "", "The root directory for which to start scanning for mp3-files")
 	flag.StringVar(&outputFlag, "output", "", "Store the output in a file. Defaults to stdout")
-
-	flag.Parse()
 }
 
 func validateFlags() {
@@ -137,6 +137,7 @@ func writeResult(result any) {
 }
 
 func main() {
+	flag.Parse()
 	validateFlags()
 
 	fileInfo, err := os.Stat(pathFlag)
