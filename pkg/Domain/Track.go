@@ -25,7 +25,9 @@ type Track struct {
 	Date                string               `json:"date"`
 	Label               string               `json:"label"`
 	PurchaseInformation *PurchaseInformation `json:"purchaseInformation"`
+	Licensee            string               `json:"licensee"`
 	AdditionalTags      []id3.BaseTag        `json:"additionalTags"`
+	Mood                string               `json:"mood"`
 	FileLocation        string               `json:"fileLocation"`
 }
 
@@ -77,6 +79,10 @@ func NewTrack(tags []id3.BaseTag) Track {
 				track.TrackTotal, _ = strconv.Atoi(strings.Trim(total, " \t\r\n\x00"))
 			case "TDAT":
 				track.Date = strings.Join(val.Data, "/")
+			case "TOWN":
+				track.Licensee = strings.Join(val.Data, "/")
+			case "TMOO":
+				track.Mood = strings.Join(val.Data, "/")
 			default:
 				track.AdditionalTags = append(track.AdditionalTags, val)
 			}
@@ -85,12 +91,7 @@ func NewTrack(tags []id3.BaseTag) Track {
 			track.AlbumCover.MimeType = val.MimeType
 			track.AlbumCover.Description = val.Description
 		case *id3.PlayCounterFrame:
-			switch val.Tag() {
-			case "PCNT":
-				track.PlayCounter = val.Data
-			default:
-				track.AdditionalTags = append(track.AdditionalTags, val)
-			}
+			track.PlayCounter = val.Data
 		case *id3.NumberFrame:
 			switch val.Tag() {
 			case "TYER":

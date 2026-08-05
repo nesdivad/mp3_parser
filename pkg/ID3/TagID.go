@@ -25,6 +25,7 @@ var SupportedTags = map[string]TagFactory{
 	"TENC": NewTextSliceFrame, // Encoded by
 	"TPUB": NewTextSliceFrame, // Publisher
 	"TSRC": NewTextSliceFrame, // ISRC
+	"TMOO": NewTextSliceFrame, // Mood
 
 	// ===== Tekst =====
 	"COMM": NewCommentsFrame,    // Comments
