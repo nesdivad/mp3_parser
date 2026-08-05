@@ -83,12 +83,12 @@ type SynchronizedLyrics struct {
 	Lyrics          []SynchronizedLyric `json:"lyrics"`
 }
 
-func NewSynchronizedLyrics(tag *id3.SYLTFrame) SynchronizedLyrics {
+func NewSynchronizedLyrics(tag *id3.SYLTFrame) *SynchronizedLyrics {
 	timestampFormat := TimestampFormat(tag.TimestampFormat)
 	contentType := LyricsContentType(tag.ContentType)
 
 	if !timestampFormat.Valid() || !contentType.Valid() {
-		return SynchronizedLyrics{}
+		return nil
 	}
 
 	lyrics := make([]SynchronizedLyric, 0)
@@ -96,7 +96,7 @@ func NewSynchronizedLyrics(tag *id3.SYLTFrame) SynchronizedLyrics {
 		lyrics = append(lyrics, SynchronizedLyric{Text: l.Text, Timestamp: l.Timestamp})
 	}
 
-	return SynchronizedLyrics{
+	return &SynchronizedLyrics{
 		TimestampFormat: timestampFormat.String(),
 		ContentType:     contentType.String(),
 		Language:        tag.Language,

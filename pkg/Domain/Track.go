@@ -8,24 +8,25 @@ import (
 )
 
 type Track struct {
-	ISRC               string             `json:"isrc"`
-	Title              string             `json:"title"`
-	Artist             Artist             `json:"artist"`
-	Album              Album              `json:"album"`
-	AlbumCover         AlbumCover         `json:"albumCover"`
-	Length             int                `json:"length"`
-	Comment            string             `json:"comment"`
-	Lyrics             Lyrics             `json:"lyrics"`
-	SynchronizedLyrics SynchronizedLyrics `json:"synchronizedLyrics"`
-	PlayCounter        int                `json:"playCounter"`
-	Year               int                `json:"year"`
-	TrackPosition      int                `json:"trackPosition"`
-	TrackTotal         int                `json:"trackTotal"`
-	Genre              string             `json:"genre"`
-	Date               string             `json:"date"`
-	Label              string             `json:"label"`
-	AdditionalTags     []id3.BaseTag      `json:"additionalTags"`
-	FileLocation       string             `json:"fileLocation"`
+	ISRC                string               `json:"isrc"`
+	Title               string               `json:"title"`
+	Artist              Artist               `json:"artist"`
+	Album               Album                `json:"album"`
+	AlbumCover          AlbumCover           `json:"albumCover"`
+	Length              int                  `json:"length"`
+	Comment             string               `json:"comment"`
+	Lyrics              Lyrics               `json:"lyrics"`
+	SynchronizedLyrics  *SynchronizedLyrics  `json:"synchronizedLyrics"`
+	PlayCounter         int                  `json:"playCounter"`
+	Year                int                  `json:"year"`
+	TrackPosition       int                  `json:"trackPosition"`
+	TrackTotal          int                  `json:"trackTotal"`
+	Genre               string               `json:"genre"`
+	Date                string               `json:"date"`
+	Label               string               `json:"label"`
+	PurchaseInformation *PurchaseInformation `json:"purchaseInformation"`
+	AdditionalTags      []id3.BaseTag        `json:"additionalTags"`
+	FileLocation        string               `json:"fileLocation"`
 }
 
 func (track *Track) enrichFromAdditionalTags() {
@@ -42,17 +43,16 @@ func (track *Track) enrichFromAdditionalTags() {
 }
 
 func NewTrack(tags []id3.BaseTag) Track {
-	track := Track{}
+	track := Track{
+		AdditionalTags: make([]id3.BaseTag, 0),
+	}
 	artist := Artist{}
 	for _, tag := range tags {
 		switch val := tag.(type) {
 		case *id3.CommentsFrame:
-			switch val.Tag() {
-			case "COMM":
-				track.Comment = val.Data
-			default:
-				track.AdditionalTags = append(track.AdditionalTags, val)
-			}
+			track.Comment = val.Data
+		case *id3.OWNEFrame:
+			track.PurchaseInformation = NewPurchaseInformation(val)
 		case *id3.LyricsFrame:
 			track.Lyrics = NewLyrics(val.Data, val.Language, val.Description)
 		case *id3.SYLTFrame:

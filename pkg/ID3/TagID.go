@@ -2,7 +2,6 @@ package id3
 
 type BaseTag interface {
 	Tag() string
-	String() string
 }
 
 type TagFactory func(ID3Header, TagFrame, []byte) BaseTag
@@ -85,7 +84,7 @@ var SupportedTags = map[string]TagFactory{
 	"IPLS": NewTextFrame, // Involved people list
 	"LINK": NewTextFrame, // Linked information
 	"MLLT": NewTextFrame, // MPEG location lookup table
-	"OWNE": NewTextFrame, // Ownership frame
+	"OWNE": NewOWNEFrame, // Ownership frame
 	"PRIV": NewTextFrame, // Private frame
 	"RBUF": NewTextFrame, // Recommended buffer size
 	"RVAD": NewTextFrame, // Relative volume adjustment
