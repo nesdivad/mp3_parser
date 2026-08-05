@@ -9,88 +9,88 @@ type TagFactory func(ID3Header, TagFrame, []byte) BaseTag
 
 var SupportedTags = map[string]TagFactory{
 	// ===== Core Metadata (Vanligste) =====
-	"TIT1": NewTextSliceTag, // Content group description
-	"TIT2": NewTextSliceTag, // Title/songname/content description
-	"TIT3": NewTextSliceTag, // Subtitle/Description refinement
-	"TALB": NewTextSliceTag, // Album/Movie/Show title
-	"TPE1": NewTextSliceTag, // Lead performer(s)/Soloist(s)
-	"TPE2": NewTextSliceTag, // Band/orchestra/accompaniment
-	"TPE3": NewTextSliceTag, // Conductor/performer refinement
-	"TPE4": NewTextSliceTag, // Interpreted, remixed, or otherwise modified by
-	"TCOM": NewTextSliceTag, // Composer
-	"TCON": NewTextSliceTag, // Content type (Genre)
-	"TYER": NewNumberTag,    // Year
-	"TRCK": NewTextSliceTag, // Track number/Position in set
-	"TLEN": NewTextSliceTag, // Length
-	"TCOP": NewTextSliceTag, // Copyright message
-	"TENC": NewTextSliceTag, // Encoded by
-	"TPUB": NewTextSliceTag, // Publisher
-	"TSRC": NewTextSliceTag, // ISRC
+	"TIT1": NewTextSliceFrame, // Content group description
+	"TIT2": NewTextSliceFrame, // Title/songname/content description
+	"TIT3": NewTextSliceFrame, // Subtitle/Description refinement
+	"TALB": NewTextSliceFrame, // Album/Movie/Show title
+	"TPE1": NewTextSliceFrame, // Lead performer(s)/Soloist(s)
+	"TPE2": NewTextSliceFrame, // Band/orchestra/accompaniment
+	"TPE3": NewTextSliceFrame, // Conductor/performer refinement
+	"TPE4": NewTextSliceFrame, // Interpreted, remixed, or otherwise modified by
+	"TCOM": NewTextSliceFrame, // Composer
+	"TCON": NewTextSliceFrame, // Content type (Genre)
+	"TYER": NewNumberFrame,    // Year
+	"TRCK": NewTextSliceFrame, // Track number/Position in set
+	"TLEN": NewTextSliceFrame, // Length
+	"TCOP": NewTextSliceFrame, // Copyright message
+	"TENC": NewTextSliceFrame, // Encoded by
+	"TPUB": NewTextSliceFrame, // Publisher
+	"TSRC": NewTextSliceFrame, // ISRC
 
 	// ===== Tekst =====
-	"COMM": NewCommentsTag,    // Comments
-	"USLT": NewLyricsTag,      // Unsynchronized lyric/text transcription
-	"SYLT": NewSYLTTag,        // Synchronized lyric/text
-	"TEXT": NewTextSliceTag,   // Lyricist/Text writer
-	"TXXX": NewUserDefinedTag, // User defined text information frame
+	"COMM": NewCommentsFrame,    // Comments
+	"USLT": NewLyricsFrame,      // Unsynchronized lyric/text transcription
+	"SYLT": NewSYLTFrame,        // Synchronized lyric/text
+	"TEXT": NewTextSliceFrame,   // Lyricist/Text writer
+	"TXXX": NewUserDefinedFrame, // User defined text information frame
 
 	// ===== Teknisk =====
-	"TBPM": NewTextSliceTag,   // BPM (beats per minute)
-	"TKEY": NewTextSliceTag,   // Initial key
-	"TMED": NewTextSliceTag,   // Media type
-	"TDAT": NewTextSliceTag,   // Date
-	"TIME": NewTextSliceTag,   // Time
-	"TFLT": NewTextSliceTag,   // File type
-	"TSSE": NewTextSliceTag,   // Software/Hardware and settings used for encoding
-	"TSIZ": NewTextSliceTag,   // Size
-	"TDLY": NewTextSliceTag,   // Playlist delay
-	"TRDA": NewTextSliceTag,   // Recording dates
-	"TOAL": NewTextSliceTag,   // Original album/movie/show title
-	"TOFN": NewTextSliceTag,   // Original filename
-	"TOLY": NewTextSliceTag,   // Original lyricist(s)/text writer(s)
-	"TOPE": NewTextSliceTag,   // Original artist(s)/performer(s)
-	"TORY": NewTextSliceTag,   // Original release year
-	"TOWN": NewTextSliceTag,   // File owner/licensee
-	"TPOS": NewTextSliceTag,   // Part of a set
-	"TRSN": NewTextSliceTag,   // Internet radio station name
-	"TRSO": NewTextSliceTag,   // Internet radio station owner
-	"TLAN": NewTextSliceTag,   // Language(s)
-	"PCNT": NewPlayCounterTag, // Play counter
-	"POPM": NewTextTag,        // Popularimeter
-	"MCDI": NewTextTag,        // Music CD identifier
-	"UFID": NewTextTag,        // Unique file identifier
+	"TBPM": NewTextSliceFrame,   // BPM (beats per minute)
+	"TKEY": NewTextSliceFrame,   // Initial key
+	"TMED": NewTextSliceFrame,   // Media type
+	"TDAT": NewTextSliceFrame,   // Date
+	"TIME": NewTextSliceFrame,   // Time
+	"TFLT": NewTextSliceFrame,   // File type
+	"TSSE": NewTextSliceFrame,   // Software/Hardware and settings used for encoding
+	"TSIZ": NewTextSliceFrame,   // Size
+	"TDLY": NewTextSliceFrame,   // Playlist delay
+	"TRDA": NewTextSliceFrame,   // Recording dates
+	"TOAL": NewTextSliceFrame,   // Original album/movie/show title
+	"TOFN": NewTextSliceFrame,   // Original filename
+	"TOLY": NewTextSliceFrame,   // Original lyricist(s)/text writer(s)
+	"TOPE": NewTextSliceFrame,   // Original artist(s)/performer(s)
+	"TORY": NewTextSliceFrame,   // Original release year
+	"TOWN": NewTextSliceFrame,   // File owner/licensee
+	"TPOS": NewTextSliceFrame,   // Part of a set
+	"TRSN": NewTextSliceFrame,   // Internet radio station name
+	"TRSO": NewTextSliceFrame,   // Internet radio station owner
+	"TLAN": NewTextSliceFrame,   // Language(s)
+	"PCNT": NewPlayCounterFrame, // Play counter
+	"POPM": NewTextFrame,        // Popularimeter
+	"MCDI": NewTextFrame,        // Music CD identifier
+	"UFID": NewTextFrame,        // Unique file identifier
 
 	// ===== Bilder =====
-	"APIC": NewAPICTag, // Attached picture
-	"GEOB": NewTextTag, // General encapsulated object
+	"APIC": NewAPICFrame, // Attached picture
+	"GEOB": NewTextFrame, // General encapsulated object
 
 	// ===== URL =====
-	"WCOM": NewTextTag, // Commercial information
-	"WCOP": NewTextTag, // Copyright/Legal information
-	"WOAF": NewTextTag, // Official audio file webpage
-	"WOAR": NewTextTag, // Official artist/performer webpage
-	"WOAS": NewTextTag, // Official audio source webpage
-	"WORS": NewTextTag, // Official internet radio station homepage
-	"WPAY": NewTextTag, // Payment
-	"WPUB": NewTextTag, // Publishers official webpage
-	"WXXX": NewTextTag, // User defined URL link frame
+	"WCOM": NewTextFrame, // Commercial information
+	"WCOP": NewTextFrame, // Copyright/Legal information
+	"WOAF": NewTextFrame, // Official audio file webpage
+	"WOAR": NewTextFrame, // Official artist/performer webpage
+	"WOAS": NewTextFrame, // Official audio source webpage
+	"WORS": NewTextFrame, // Official internet radio station homepage
+	"WPAY": NewTextFrame, // Payment
+	"WPUB": NewTextFrame, // Publishers official webpage
+	"WXXX": NewTextFrame, // User defined URL link frame
 
 	// ===== Andre =====
-	"AENC": NewTextTag, // Audio encryption
-	"COMR": NewTextTag, // Commercial frame
-	"ENCR": NewTextTag, // Encryption method registration
-	"EQUA": NewTextTag, // Equalization
-	"ETCO": NewTextTag, // Event timing codes
-	"GRID": NewTextTag, // Group identification registration
-	"IPLS": NewTextTag, // Involved people list
-	"LINK": NewTextTag, // Linked information
-	"MLLT": NewTextTag, // MPEG location lookup table
-	"OWNE": NewTextTag, // Ownership frame
-	"PRIV": NewTextTag, // Private frame
-	"RBUF": NewTextTag, // Recommended buffer size
-	"RVAD": NewTextTag, // Relative volume adjustment
-	"RVRB": NewTextTag, // Reverb
-	"POSS": NewTextTag, // Position synchronisation frame
-	"USER": NewTextTag, // Terms of use
-	"SYTC": NewTextTag, // Synchronized tempo codes
+	"AENC": NewTextFrame, // Audio encryption
+	"COMR": NewTextFrame, // Commercial frame
+	"ENCR": NewTextFrame, // Encryption method registration
+	"EQUA": NewTextFrame, // Equalization
+	"ETCO": NewTextFrame, // Event timing codes
+	"GRID": NewTextFrame, // Group identification registration
+	"IPLS": NewTextFrame, // Involved people list
+	"LINK": NewTextFrame, // Linked information
+	"MLLT": NewTextFrame, // MPEG location lookup table
+	"OWNE": NewTextFrame, // Ownership frame
+	"PRIV": NewTextFrame, // Private frame
+	"RBUF": NewTextFrame, // Recommended buffer size
+	"RVAD": NewTextFrame, // Relative volume adjustment
+	"RVRB": NewTextFrame, // Reverb
+	"POSS": NewTextFrame, // Position synchronisation frame
+	"USER": NewTextFrame, // Terms of use
+	"SYTC": NewTextFrame, // Synchronized tempo codes
 }

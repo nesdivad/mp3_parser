@@ -5,20 +5,20 @@ import (
 	"strings"
 )
 
-type TextSliceTag struct {
+type TextSliceFrame struct {
 	Type string   `json:"type"`
 	Data []string `json:"data"`
 }
 
-func (tag TextSliceTag) Tag() string {
+func (tag TextSliceFrame) Tag() string {
 	return tag.Type
 }
 
-func (tag TextSliceTag) String() string {
+func (tag TextSliceFrame) String() string {
 	return fmt.Sprintf("Tag=%s,Data=%s", tag.Type, strings.Join(tag.Data, ", "))
 }
 
-func NewTextSliceTag(header ID3Header, frame TagFrame, data []byte) BaseTag {
+func NewTextSliceFrame(header ID3Header, frame TagFrame, data []byte) BaseTag {
 	decoder := getDecoder(header)
 	str := decodeText(header, data)
 
@@ -27,5 +27,5 @@ func NewTextSliceTag(header ID3Header, frame TagFrame, data []byte) BaseTag {
 		texts = append(texts, str)
 	}
 
-	return &TextSliceTag{Type: frame.FrameID, Data: texts}
+	return &TextSliceFrame{Type: frame.FrameID, Data: texts}
 }

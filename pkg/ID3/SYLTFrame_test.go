@@ -2,8 +2,8 @@ package id3
 
 import "testing"
 
-func TestNewSYLTTagParsesSynchronizedLyrics(t *testing.T) {
-	tag := NewSYLTTag(
+func TestNewSYLTFrameParsesSynchronizedLyrics(t *testing.T) {
+	tag := NewSYLTFrame(
 		ID3Header{Version: V3},
 		TagFrame{FrameID: "SYLT"},
 		[]byte{
@@ -17,7 +17,7 @@ func TestNewSYLTTagParsesSynchronizedLyrics(t *testing.T) {
 		},
 	)
 
-	sylt, ok := tag.(*SYLTTag)
+	sylt, ok := tag.(*SYLTFrame)
 	if !ok {
 		t.Fatalf("expected SYLTTag, got %T", tag)
 	}
@@ -31,20 +31,20 @@ func TestNewSYLTTagParsesSynchronizedLyrics(t *testing.T) {
 	if len(sylt.Lyrics) != 2 {
 		t.Fatalf("expected 2 lyrics, got %d", len(sylt.Lyrics))
 	}
-	if sylt.Lyrics[0] != (SYLTFrame{Text: "Hello", Timestamp: 1000}) {
+	if sylt.Lyrics[0] != (SYLTFragment{Text: "Hello", Timestamp: 1000}) {
 		t.Errorf("unexpected first lyric: %#v", sylt.Lyrics[0])
 	}
-	if sylt.Lyrics[1] != (SYLTFrame{Text: "world", Timestamp: 2000}) {
+	if sylt.Lyrics[1] != (SYLTFragment{Text: "world", Timestamp: 2000}) {
 		t.Errorf("unexpected second lyric: %#v", sylt.Lyrics[1])
 	}
 }
 
 func TestNewSYLTTagIgnoresLyricWithoutTimestamp(t *testing.T) {
-	tag := NewSYLTTag(
+	tag := NewSYLTFrame(
 		ID3Header{Version: V3},
 		TagFrame{FrameID: "SYLT"},
 		[]byte{0x00, 'e', 'n', 'g', 0x01, 0x01, 0x00, 'H', 'e', 'l', 'l', 'o', 0x00},
-	).(*SYLTTag)
+	).(*SYLTFrame)
 
 	if len(tag.Lyrics) != 0 {
 		t.Errorf("expected lyric without timestamp to be ignored, got %#v", tag.Lyrics)

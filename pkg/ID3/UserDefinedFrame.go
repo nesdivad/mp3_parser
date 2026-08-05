@@ -5,27 +5,27 @@ import (
 	"strings"
 )
 
-type UserDefinedTag struct {
+type UserDefinedFrame struct {
 	Type string `json:"type"`
 	Key  string `json:"key"`
 	Data string `json:"data"`
 }
 
-var userDefinedTags = []string{
+var userDefinedFrames = []string{
 	"ISRC",
 	"LABEL",
 }
 
-func (tag UserDefinedTag) Tag() string {
+func (tag UserDefinedFrame) Tag() string {
 	return tag.Type
 }
 
-func (tag UserDefinedTag) String() string {
+func (tag UserDefinedFrame) String() string {
 	return fmt.Sprintf("Tag=%s,Key=%s,Data=%s", tag.Type, tag.Key, tag.Data)
 }
 
-func tagIsValid(data string) (key string, valid bool) {
-	for _, v := range userDefinedTags {
+func frameIsValid(data string) (key string, valid bool) {
+	for _, v := range userDefinedFrames {
 		if strings.HasPrefix(data, v) {
 			return v, true
 		}
@@ -34,14 +34,14 @@ func tagIsValid(data string) (key string, valid bool) {
 	return "", false
 }
 
-func NewUserDefinedTag(header ID3Header, frame TagFrame, data []byte) BaseTag {
+func NewUserDefinedFrame(header ID3Header, frame TagFrame, data []byte) BaseTag {
 	str := decodeText(header, data)
 
 	var key, value string
-	key, valid := tagIsValid(str)
+	key, valid := frameIsValid(str)
 	if valid {
 		value = strings.TrimPrefix(str, key)
 	}
 
-	return &UserDefinedTag{Type: frame.FrameID, Key: key, Data: value}
+	return &UserDefinedFrame{Type: frame.FrameID, Key: key, Data: value}
 }

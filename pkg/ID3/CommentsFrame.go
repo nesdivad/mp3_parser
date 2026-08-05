@@ -2,24 +2,24 @@ package id3
 
 import "fmt"
 
-type CommentsTag struct {
+type CommentsFrame struct {
 	Type        string `json:"type"`
 	Data        string `json:"data"`
 	Language    string `json:"lang"`
 	Description string `json:"description"`
 }
 
-func (tag CommentsTag) Tag() string {
+func (tag CommentsFrame) Tag() string {
 	return tag.Type
 }
 
-func (tag CommentsTag) String() string {
+func (tag CommentsFrame) String() string {
 	return fmt.Sprintf("Tag=%s,Data=%s,lang=%s", tag.Type, tag.Data, tag.Language)
 }
 
-func NewCommentsTag(header ID3Header, frame TagFrame, data []byte) BaseTag {
+func NewCommentsFrame(header ID3Header, frame TagFrame, data []byte) BaseTag {
 	if len(data) < 4 {
-		return &CommentsTag{Type: frame.FrameID}
+		return &CommentsFrame{Type: frame.FrameID}
 	}
 
 	encoding := data[0]
@@ -31,7 +31,7 @@ func NewCommentsTag(header ID3Header, frame TagFrame, data []byte) BaseTag {
 	description := decodeText(header, append([]byte{encoding}, descriptionB...))
 	comment := decodeText(header, append([]byte{encoding}, commentB...))
 
-	return &CommentsTag{
+	return &CommentsFrame{
 		Type:        frame.FrameID,
 		Language:    string(lang),
 		Description: description,

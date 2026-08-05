@@ -5,7 +5,7 @@ import (
 	"testing"
 )
 
-func TestNewAPICTag_JPEG_v23(t *testing.T) {
+func TestNewAPICFrame_JPEG_v23(t *testing.T) {
 	image := []byte{
 		0xff, 0xd8, 0xff, 0xe0,
 		0x00, 0x10, 0x4a, 0x46, 0x49, 0x46,
@@ -20,11 +20,11 @@ func TestNewAPICTag_JPEG_v23(t *testing.T) {
 	data = append(data, 0x00)
 	data = append(data, image...)
 
-	tag := NewAPICTag(
+	tag := NewAPICFrame(
 		ID3Header{Version: 3},
 		TagFrame{FrameID: "APIC"},
 		data,
-	).(*APICTag)
+	).(*APICFrame)
 
 	if tag.MimeType != "image/jpeg" {
 		t.Errorf("MimeType = %q, want image/jpeg", tag.MimeType)
@@ -66,11 +66,11 @@ func TestNewAPICTag_UTF16Description(t *testing.T) {
 	data = append(data, description...)
 	data = append(data, image...)
 
-	tag := NewAPICTag(
+	tag := NewAPICFrame(
 		ID3Header{Version: 3},
 		TagFrame{FrameID: "APIC"},
 		data,
-	).(*APICTag)
+	).(*APICFrame)
 
 	if tag.Description != "cover" {
 		t.Errorf("Description = %q, want cover", tag.Description)

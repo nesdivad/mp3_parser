@@ -5,20 +5,20 @@ import (
 	"fmt"
 )
 
-type PlayCounterTag struct {
+type PlayCounterFrame struct {
 	Type string `json:"type"`
 	Data int    `json:"data"`
 }
 
-func (tag PlayCounterTag) Tag() string {
+func (tag PlayCounterFrame) Tag() string {
 	return tag.Type
 }
 
-func (tag PlayCounterTag) String() string {
+func (tag PlayCounterFrame) String() string {
 	return fmt.Sprintf("Tag=%s,Data=%d", tag.Type, tag.Data)
 }
 
-func NewPlayCounterTag(header ID3Header, frame TagFrame, data []byte) BaseTag {
+func NewPlayCounterFrame(header ID3Header, frame TagFrame, data []byte) BaseTag {
 	var counter int
 
 	switch len(data) {
@@ -34,5 +34,5 @@ func NewPlayCounterTag(header ID3Header, frame TagFrame, data []byte) BaseTag {
 		counter = int(binary.BigEndian.Uint64(data))
 	}
 
-	return &PlayCounterTag{Type: frame.FrameID, Data: counter}
+	return &PlayCounterFrame{Type: frame.FrameID, Data: counter}
 }

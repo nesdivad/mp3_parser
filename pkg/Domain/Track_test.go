@@ -8,7 +8,7 @@ import (
 
 func TestNewTrackMapsNumericYear(t *testing.T) {
 	track := NewTrack([]id3.BaseTag{
-		&id3.NumberTag{Type: "TYER", Data: 2018},
+		&id3.NumberFrame{Type: "TYER", Data: 2018},
 	})
 
 	if track.Year != 2018 {
@@ -32,7 +32,7 @@ func TestNewTrackMapsTrackPosition(t *testing.T) {
 	for _, test := range tests {
 		t.Run(test.name, func(t *testing.T) {
 			track := NewTrack([]id3.BaseTag{
-				&id3.TextSliceTag{Type: "TRCK", Data: test.data},
+				&id3.TextSliceFrame{Type: "TRCK", Data: test.data},
 			})
 
 			if track.TrackPosition != test.position {

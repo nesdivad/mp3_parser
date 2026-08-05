@@ -7,12 +7,12 @@ import (
 )
 
 func TestNewSynchronizedLyricsMapsSYLTTag(t *testing.T) {
-	lyrics := NewSynchronizedLyrics(&id3.SYLTTag{
+	lyrics := NewSynchronizedLyrics(&id3.SYLTFrame{
 		TimestampFormat: byte(Milliseconds),
 		ContentType:     byte(Lyric),
 		Language:        "eng",
 		Description:     "verse",
-		Lyrics: []id3.SYLTFrame{
+		Lyrics: []id3.SYLTFragment{
 			{Text: "Hello", Timestamp: 1000},
 			{Text: "world", Timestamp: 2000},
 		},
@@ -33,7 +33,7 @@ func TestNewSynchronizedLyricsMapsSYLTTag(t *testing.T) {
 }
 
 func TestNewSynchronizedLyricsRejectsInvalidFormats(t *testing.T) {
-	lyrics := NewSynchronizedLyrics(&id3.SYLTTag{
+	lyrics := NewSynchronizedLyrics(&id3.SYLTFrame{
 		TimestampFormat: 0x03,
 		ContentType:     byte(Lyric),
 	})

@@ -2,24 +2,24 @@ package id3
 
 import "fmt"
 
-type LyricsTag struct {
+type LyricsFrame struct {
 	Type        string `json:"type"`
 	Data        string `json:"data"`
 	Language    string `json:"lang"`
 	Description string `json:"description"`
 }
 
-func (tag LyricsTag) Tag() string {
+func (tag LyricsFrame) Tag() string {
 	return tag.Type
 }
 
-func (tag LyricsTag) String() string {
+func (tag LyricsFrame) String() string {
 	return fmt.Sprintf("Tag=%s,Data=%s,lang=%s", tag.Type, tag.Data, tag.Language)
 }
 
-func NewLyricsTag(header ID3Header, frame TagFrame, data []byte) BaseTag {
+func NewLyricsFrame(header ID3Header, frame TagFrame, data []byte) BaseTag {
 	if len(data) < 4 {
-		return &LyricsTag{Type: frame.FrameID}
+		return &LyricsFrame{Type: frame.FrameID}
 	}
 
 	encoding := data[0]
@@ -31,7 +31,7 @@ func NewLyricsTag(header ID3Header, frame TagFrame, data []byte) BaseTag {
 	description := decodeText(header, append([]byte{encoding}, descriptionB...))
 	lyrics := decodeText(header, append([]byte{encoding}, lyricsB...))
 
-	return &LyricsTag{
+	return &LyricsFrame{
 		Type:        frame.FrameID,
 		Language:    string(lang),
 		Description: description,

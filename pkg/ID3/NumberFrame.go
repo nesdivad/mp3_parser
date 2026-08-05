@@ -6,20 +6,20 @@ import (
 	"strings"
 )
 
-type NumberTag struct {
+type NumberFrame struct {
 	Type string `json:"type"`
 	Data int    `json:"data"`
 }
 
-func (tag NumberTag) Tag() string {
+func (tag NumberFrame) Tag() string {
 	return tag.Type
 }
 
-func (tag NumberTag) String() string {
+func (tag NumberFrame) String() string {
 	return fmt.Sprintf("Tag=%s,Data=%d", tag.Type, tag.Data)
 }
 
-func NewNumberTag(header ID3Header, frame TagFrame, data []byte) BaseTag {
+func NewNumberFrame(header ID3Header, frame TagFrame, data []byte) BaseTag {
 	number, _ := strconv.Atoi(strings.Trim(strings.TrimSpace(decodeText(header, data)), "\x00"))
-	return &NumberTag{Type: frame.FrameID, Data: number}
+	return &NumberFrame{Type: frame.FrameID, Data: number}
 }

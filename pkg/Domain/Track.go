@@ -31,7 +31,7 @@ type Track struct {
 func (track *Track) enrichFromAdditionalTags() {
 	for _, tag := range track.AdditionalTags {
 		switch val := tag.(type) {
-		case *id3.UserDefinedTag:
+		case *id3.UserDefinedFrame:
 			if track.ISRC == "" && val.Key == "ISRC" {
 				track.ISRC = val.Data
 			} else if track.Label == "" && val.Key == "LABEL" {
@@ -46,18 +46,18 @@ func NewTrack(tags []id3.BaseTag) Track {
 	artist := Artist{}
 	for _, tag := range tags {
 		switch val := tag.(type) {
-		case *id3.CommentsTag:
+		case *id3.CommentsFrame:
 			switch val.Tag() {
 			case "COMM":
 				track.Comment = val.Data
 			default:
 				track.AdditionalTags = append(track.AdditionalTags, val)
 			}
-		case *id3.LyricsTag:
+		case *id3.LyricsFrame:
 			track.Lyrics = NewLyrics(val.Data, val.Language, val.Description)
-		case *id3.SYLTTag:
+		case *id3.SYLTFrame:
 			track.SynchronizedLyrics = NewSynchronizedLyrics(val)
-		case *id3.TextSliceTag:
+		case *id3.TextSliceFrame:
 			switch val.Tag() {
 			case "TSRC":
 				track.ISRC = strings.Join(val.Data, "/")
@@ -80,25 +80,25 @@ func NewTrack(tags []id3.BaseTag) Track {
 			default:
 				track.AdditionalTags = append(track.AdditionalTags, val)
 			}
-		case *id3.APICTag:
+		case *id3.APICFrame:
 			track.AlbumCover.Data = val.PictureData
 			track.AlbumCover.MimeType = val.MimeType
 			track.AlbumCover.Description = val.Description
-		case *id3.PlayCounterTag:
+		case *id3.PlayCounterFrame:
 			switch val.Tag() {
 			case "PCNT":
 				track.PlayCounter = val.Data
 			default:
 				track.AdditionalTags = append(track.AdditionalTags, val)
 			}
-		case *id3.NumberTag:
+		case *id3.NumberFrame:
 			switch val.Tag() {
 			case "TYER":
 				track.Year = val.Data
 			default:
 				track.AdditionalTags = append(track.AdditionalTags, val)
 			}
-		case *id3.UserDefinedTag:
+		case *id3.UserDefinedFrame:
 			track.AdditionalTags = append(track.AdditionalTags, val)
 
 		default:

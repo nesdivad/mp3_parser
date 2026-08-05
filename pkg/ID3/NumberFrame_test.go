@@ -2,14 +2,14 @@ package id3
 
 import "testing"
 
-func TestNewNumberTagTrimsTrailingNUL(t *testing.T) {
-	tag := NewNumberTag(
+func TestNewNumberFrameTrimsTrailingNUL(t *testing.T) {
+	tag := NewNumberFrame(
 		ID3Header{Version: V3},
 		TagFrame{FrameID: "TYER"},
 		[]byte{0x00, '2', '0', '1', '8', 0x00},
 	)
 
-	numberTag, ok := tag.(*NumberTag)
+	numberTag, ok := tag.(*NumberFrame)
 	if !ok {
 		t.Fatalf("expected NumberTag, got %T", tag)
 	}

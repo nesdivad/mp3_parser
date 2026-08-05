@@ -5,32 +5,32 @@ import (
 	"fmt"
 )
 
-type SYLTFrame struct {
+type SYLTFragment struct {
 	Text      string
 	Timestamp uint32
 }
 
-type SYLTTag struct {
-	Type            string      `json:"type"`
-	Data            string      `json:"data"`
-	Language        string      `json:"lang"`
-	Description     string      `json:"description"`
-	TimestampFormat byte        `json:"timestampFormat"`
-	ContentType     byte        `json:"contentType"`
-	Lyrics          []SYLTFrame `json:"lyrics"`
+type SYLTFrame struct {
+	Type            string         `json:"type"`
+	Data            string         `json:"data"`
+	Language        string         `json:"lang"`
+	Description     string         `json:"description"`
+	TimestampFormat byte           `json:"timestampFormat"`
+	ContentType     byte           `json:"contentType"`
+	Lyrics          []SYLTFragment `json:"lyrics"`
 }
 
-func (tag SYLTTag) Tag() string {
+func (tag SYLTFrame) Tag() string {
 	return tag.Type
 }
 
-func (tag SYLTTag) String() string {
+func (tag SYLTFrame) String() string {
 	return fmt.Sprintf("Tag=%s,Data=%s,lang=%s", tag.Type, tag.Data, tag.Language)
 }
 
-func NewSYLTTag(header ID3Header, frame TagFrame, data []byte) BaseTag {
+func NewSYLTFrame(header ID3Header, frame TagFrame, data []byte) BaseTag {
 	if len(data) < 6 {
-		return &SYLTTag{Type: frame.FrameID}
+		return &SYLTFrame{Type: frame.FrameID}
 	}
 
 	decoder := getDecoder(header)
@@ -51,14 +51,14 @@ func NewSYLTTag(header ID3Header, frame TagFrame, data []byte) BaseTag {
 	contentB := data[pos:]
 	contentDescriptor, bytesRead, err := decoder.DecodeString(contentB, encoding)
 	if err != nil {
-		return &SYLTTag{Type: frame.FrameID}
+		return &SYLTFrame{Type: frame.FrameID}
 	}
 
 	pos += bytesRead
 	content := data[pos:]
 	pos = 0
 
-	lyrics := make([]SYLTFrame, 0)
+	lyrics := make([]SYLTFragment, 0)
 	for pos < len(content) {
 		text, n, err := decoder.DecodeString(content[pos:], encoding)
 		if err != nil {
@@ -74,10 +74,10 @@ func NewSYLTTag(header ID3Header, frame TagFrame, data []byte) BaseTag {
 		timestamp := binary.BigEndian.Uint32(content[pos:])
 		pos += 4
 
-		lyrics = append(lyrics, SYLTFrame{Text: text, Timestamp: timestamp})
+		lyrics = append(lyrics, SYLTFragment{Text: text, Timestamp: timestamp})
 	}
 
-	return &SYLTTag{
+	return &SYLTFrame{
 		Type:            frame.FrameID,
 		Language:        language,
 		Description:     contentDescriptor,

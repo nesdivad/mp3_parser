@@ -5,7 +5,7 @@ import (
 	"fmt"
 )
 
-type APICTag struct {
+type APICFrame struct {
 	Type        string
 	Encoding    byte
 	MimeType    string
@@ -14,11 +14,11 @@ type APICTag struct {
 	PictureData []byte
 }
 
-func (tag APICTag) Tag() string {
+func (tag APICFrame) Tag() string {
 	return tag.Type
 }
 
-func (tag APICTag) String() string {
+func (tag APICFrame) String() string {
 	return fmt.Sprintf(
 		"Tag=%s,MimeType=%s,Description=%s,PictureType=%s,PictureDataLen=%d",
 		tag.Type,
@@ -29,12 +29,12 @@ func (tag APICTag) String() string {
 	)
 }
 
-func NewAPICTag(header ID3Header, frame TagFrame, data []byte) BaseTag {
+func NewAPICFrame(header ID3Header, frame TagFrame, data []byte) BaseTag {
 	decoder := getDecoder(header)
 
 	pos := 0
 	if len(data) < 1 {
-		return &APICTag{Type: frame.FrameID}
+		return &APICFrame{Type: frame.FrameID}
 	}
 
 	encoding := data[pos]
@@ -42,14 +42,14 @@ func NewAPICTag(header ID3Header, frame TagFrame, data []byte) BaseTag {
 
 	mimeEnd := bytes.IndexByte(data[pos:], 0)
 	if mimeEnd < 0 {
-		return &APICTag{Type: frame.FrameID}
+		return &APICFrame{Type: frame.FrameID}
 	}
 
 	mimeType := data[pos : pos+mimeEnd]
 
 	pos += mimeEnd + 1
 	if pos >= len(data) {
-		return &APICTag{Type: frame.FrameID}
+		return &APICFrame{Type: frame.FrameID}
 	}
 
 	pictureType := data[pos]
@@ -57,17 +57,17 @@ func NewAPICTag(header ID3Header, frame TagFrame, data []byte) BaseTag {
 
 	description, n, err := decoder.DecodeString(data[pos:], encoding)
 	if err != nil {
-		return &APICTag{Type: frame.FrameID}
+		return &APICFrame{Type: frame.FrameID}
 	}
 
 	pos += n
 	if pos >= len(data) {
-		return &APICTag{Type: frame.FrameID}
+		return &APICFrame{Type: frame.FrameID}
 	}
 
 	pictureData := data[pos:]
 
-	return &APICTag{
+	return &APICFrame{
 		Type:        frame.FrameID,
 		Encoding:    encoding,
 		MimeType:    string(mimeType),

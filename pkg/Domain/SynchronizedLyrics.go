@@ -83,7 +83,7 @@ type SynchronizedLyrics struct {
 	Lyrics          []SynchronizedLyric `json:"lyrics"`
 }
 
-func NewSynchronizedLyrics(tag *id3.SYLTTag) SynchronizedLyrics {
+func NewSynchronizedLyrics(tag *id3.SYLTFrame) SynchronizedLyrics {
 	timestampFormat := TimestampFormat(tag.TimestampFormat)
 	contentType := LyricsContentType(tag.ContentType)
 
