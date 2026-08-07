@@ -10,6 +10,7 @@ type PurchaseInformation struct {
 	Currency       string     `json:"currency"`
 	DateOfPurchase *time.Time `json:"dateOfPurchase"`
 	Seller         string     `json:"seller"`
+	Owner          string     `json:"owner"`
 }
 
 func NewPurchaseInformation(frame *id3.OWNEFrame) *PurchaseInformation {
@@ -18,5 +19,6 @@ func NewPurchaseInformation(frame *id3.OWNEFrame) *PurchaseInformation {
 		Currency:       frame.PurchaseInformation.Currency,
 		DateOfPurchase: frame.DateOfPurchase,
 		Seller:         frame.Seller,
+		Owner:          "",
 	}
 }

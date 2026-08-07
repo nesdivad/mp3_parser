@@ -2,6 +2,7 @@
 package domain
 
 import (
+	"log"
 	id3 "mp3id3/pkg/ID3"
 	"strconv"
 	"strings"
@@ -40,6 +41,8 @@ func (track *Track) enrichFromAdditionalTags() {
 			} else if track.Label == "" && val.Key == "LABEL" {
 				track.Label = val.Data
 			}
+		default:
+			log.Printf("Frame not handled: %s", val.Tag())
 		}
 	}
 }
