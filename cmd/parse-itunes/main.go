@@ -5,8 +5,8 @@ import (
 	"encoding/xml"
 	"flag"
 	"fmt"
+	"github.com/nesdivad/mp3_parser/pkg/domain/itunes"
 	"io"
-	"mp3id3/pkg/Domain/itunes"
 	"os"
 )
 

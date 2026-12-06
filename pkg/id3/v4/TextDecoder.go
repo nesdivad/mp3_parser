@@ -4,7 +4,7 @@ package v4
 import (
 	"bytes"
 	"fmt"
-	utf16 "mp3id3/pkg/ID3/UTF16"
+	utf16 "github.com/nesdivad/mp3_parser/pkg/id3/utf16"
 	"strings"
 )
 

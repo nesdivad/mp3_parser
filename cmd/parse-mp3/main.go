@@ -5,107 +5,10 @@ import (
 	"flag"
 	"fmt"
 	"log"
-	domain "mp3id3/pkg/Domain"
-	id3 "mp3id3/pkg/ID3"
 	"os"
-	"strings"
+
+	"github.com/nesdivad/mp3_parser/pkg/mp3"
 )
-
-func check(err error) {
-	if err != nil {
-		panic(err)
-	}
-}
-
-func readMP3File(path string, fileInfo os.FileInfo) (*os.File, error) {
-	isMP3 := strings.HasSuffix(fileInfo.Name(), ".mp3")
-	if !isMP3 {
-		return nil, fmt.Errorf("the file is not an mp3 file")
-	}
-
-	return os.Open(path)
-}
-
-func findNextFrame(file []byte, start, end int) int {
-	end = min(end, len(file)-4)
-
-	for i := start; i <= end; i++ {
-		if _, ok := id3.SupportedTags[string(file[i:i+4])]; ok {
-			return i
-		}
-	}
-	return end
-}
-
-func createHeader(file *os.File) id3.ID3Header {
-	bHeader := make([]byte, 10)
-	_, err := file.Read(bHeader)
-	check(err)
-
-	header, err := id3.ParseHeader(bHeader)
-	check(err)
-
-	if header.Flags.ExtendedHeader {
-		panic("extended header is not yet implemented")
-	}
-
-	return *header
-}
-
-func createTags(file *os.File, header id3.ID3Header) []id3.BaseTag {
-	baseTags := make([]id3.BaseTag, 0)
-	bTags := make([]byte, header.Size)
-	_, err := file.Read(bTags)
-	check(err)
-
-	end := len(bTags)
-
-	for pos := 0; pos+10 <= end; {
-		frame, err := id3.ParseTagFrame(bTags[pos:pos+10], header.Version)
-		if err != nil {
-			pos = findNextFrame(bTags, pos+1, end)
-			continue
-		}
-
-		ctor, supported := id3.SupportedTags[frame.FrameID]
-
-		contentStart := pos + 10
-		contentEnd := contentStart + int(frame.Size)
-		if contentEnd > end {
-			pos = findNextFrame(bTags, pos+1, end)
-			continue
-		}
-
-		if !supported {
-			pos = contentEnd
-			continue
-		}
-
-		content := bTags[contentStart:contentEnd]
-		tag := ctor(header, frame, content)
-		baseTags = append(baseTags, tag)
-		pos = contentEnd
-	}
-
-	return baseTags
-}
-
-func extractTagsFromMP3File(entry os.FileInfo, relativePath string) domain.Track {
-	if entry.IsDir() {
-		log.Fatalf("File is directory: %s\n", entry.Name())
-	}
-
-	file, err := readMP3File(relativePath, entry)
-	if err != nil {
-		log.Fatal(err)
-	}
-
-	defer file.Close()
-
-	header := createHeader(file)
-	tags := createTags(file, header)
-	return domain.NewTrack(tags)
-}
 
 var pathFlag string
 var outputFlag string
@@ -122,28 +25,34 @@ func validateFlags() {
 	}
 }
 
-func writeResult(result any) {
+func writeResult(result any) error {
 	b, err := json.MarshalIndent(result, "", "  ")
-	if outputFlag == "" {
-		check(err)
-
-		_, err = fmt.Fprint(os.Stdout, string(b)+"\n")
-		check(err)
-	} else {
-		err = os.WriteFile(outputFlag, b, 0644)
-		log.Printf("Wrote to: %s", outputFlag)
-		check(err)
+	if err != nil {
+		return err
 	}
+
+	if outputFlag == "" {
+		_, err = fmt.Fprintln(os.Stdout, string(b))
+		return err
+	}
+
+	if err := os.WriteFile(outputFlag, b, 0644); err != nil {
+		return err
+	}
+	log.Printf("Wrote to: %s", outputFlag)
+	return nil
 }
 
 func main() {
 	flag.Parse()
 	validateFlags()
 
-	fileInfo, err := os.Stat(pathFlag)
-	check(err)
+	track, err := mp3.ParseFile(pathFlag)
+	if err != nil {
+		log.Fatal(err)
+	}
 
-	track := extractTagsFromMP3File(fileInfo, pathFlag)
-
-	writeResult(track)
+	if err := writeResult(track); err != nil {
+		log.Fatal(err)
+	}
 }

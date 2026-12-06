@@ -1,7 +1,7 @@
 package domain
 
 import (
-	id3 "mp3id3/pkg/ID3"
+	id3 "github.com/nesdivad/mp3_parser/pkg/id3"
 	"time"
 )
 

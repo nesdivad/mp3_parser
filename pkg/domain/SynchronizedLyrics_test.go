@@ -3,7 +3,7 @@ package domain
 import (
 	"testing"
 
-	id3 "mp3id3/pkg/ID3"
+	id3 "github.com/nesdivad/mp3_parser/pkg/id3"
 )
 
 func TestNewSynchronizedLyricsMapsSYLTTag(t *testing.T) {
@@ -38,7 +38,7 @@ func TestNewSynchronizedLyricsRejectsInvalidFormats(t *testing.T) {
 		ContentType:     byte(Lyric),
 	})
 
-	if lyrics.TimestampFormat != "" || lyrics.ContentType != "" || lyrics.Language != "" || lyrics.Description != "" || len(lyrics.Lyrics) != 0 {
-		t.Errorf("expected empty lyrics for invalid format, got %#v", lyrics)
+	if lyrics != nil {
+		t.Errorf("expected nil lyrics for invalid format, got %#v", lyrics)
 	}
 }

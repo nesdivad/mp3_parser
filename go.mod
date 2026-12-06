@@ -1,5 +1,5 @@
-module mp3id3
+module github.com/nesdivad/mp3_parser
 
-go 1.26.3
+go 1.26.0
 
-require golang.org/x/text v0.38.0
+require golang.org/x/text v0.41.0

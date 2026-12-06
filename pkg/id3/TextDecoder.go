@@ -1,8 +1,8 @@
 package id3
 
 import (
-	v3 "mp3id3/pkg/ID3/V3"
-	v4 "mp3id3/pkg/ID3/V4"
+	v3 "github.com/nesdivad/mp3_parser/pkg/id3/v3"
+	v4 "github.com/nesdivad/mp3_parser/pkg/id3/v4"
 )
 
 type ID3v2TextDecoder interface {
