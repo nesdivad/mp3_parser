@@ -11,12 +11,12 @@ import (
 )
 
 var (
-	LogInfo = log.New(LogWriter{}, "INFO: ", 0)
+	LogInfo    = log.New(LogWriter{}, "INFO: ", 0)
 	LogWarning = log.New(LogWriter{}, "WARN: ", 0)
-	LogError = log.New(LogWriter{}, "ERR: ", 0)
+	LogError   = log.New(LogWriter{}, "ERR: ", 0)
 )
 
-type LogWriter struct {}
+type LogWriter struct{}
 
 func (f LogWriter) Write(p []byte) (n int, err error) {
 	pc, file, line, ok := runtime.Caller(4)
