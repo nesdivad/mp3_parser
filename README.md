@@ -105,3 +105,8 @@ fmt.Println(track.Title, track.Artist.LeadPerformer)
 ```sh
 go test ./...
 ```
+
+## Docs
+
+- [ID3v2.3.0](https://mutagen-specs.readthedocs.io/en/latest/id3/id3v2.3.0.html)
+- [ID3v2.4.0](https://mutagen-specs.readthedocs.io/en/latest/id3/id3v2.4.0-frames.html)
