@@ -4,10 +4,10 @@ import (
 	"encoding/json"
 	"flag"
 	"fmt"
-	"log"
 	"os"
 
 	"github.com/nesdivad/mp3_parser/pkg/mp3"
+	log "github.com/nesdivad/mp3_parser/pkg/mp3log"
 )
 
 var pathFlag string
@@ -39,7 +39,7 @@ func writeResult(result any) error {
 	if err := os.WriteFile(outputFlag, b, 0644); err != nil {
 		return err
 	}
-	log.Printf("Wrote to: %s", outputFlag)
+	log.LogInfo.Printf("Wrote to: %s", outputFlag)
 	return nil
 }
 
@@ -49,10 +49,10 @@ func main() {
 
 	track, err := mp3.ParseFile(pathFlag)
 	if err != nil {
-		log.Fatal(err)
+		log.LogError.Fatal(err)
 	}
 
 	if err := writeResult(track); err != nil {
-		log.Fatal(err)
+		log.LogError.Fatal(err)
 	}
 }

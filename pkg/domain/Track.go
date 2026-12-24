@@ -2,10 +2,11 @@
 package domain
 
 import (
-	id3 "github.com/nesdivad/mp3_parser/pkg/id3"
-	"log"
 	"strconv"
 	"strings"
+
+	id3 "github.com/nesdivad/mp3_parser/pkg/id3"
+	log "github.com/nesdivad/mp3_parser/pkg/mp3log"
 )
 
 type Track struct {
@@ -14,6 +15,7 @@ type Track struct {
 	Artist              Artist               `json:"artist"`
 	Album               Album                `json:"album"`
 	AlbumCover          AlbumCover           `json:"albumCover"`
+	AlbumSet            AlbumSet             `json:"albumSet"`
 	Length              int                  `json:"length"`
 	Comment             string               `json:"comment"`
 	Lyrics              Lyrics               `json:"lyrics"`
@@ -30,6 +32,7 @@ type Track struct {
 	AdditionalTags      []id3.BaseTag        `json:"additionalTags"`
 	Mood                string               `json:"mood"`
 	FileLocation        string               `json:"fileLocation"`
+	Encoding            string               `json:"encoding"`
 }
 
 func (track *Track) enrichFromAdditionalTags() {
@@ -42,7 +45,7 @@ func (track *Track) enrichFromAdditionalTags() {
 				track.Label = val.Data
 			}
 		default:
-			log.Printf("Frame not handled: %s", val.Tag())
+			log.LogWarning.Printf("Frame not handled: %s", val.Tag())
 		}
 	}
 }
@@ -86,6 +89,17 @@ func NewTrack(tags []id3.BaseTag) Track {
 				track.Licensee = strings.Join(val.Data, "/")
 			case "TMOO":
 				track.Mood = strings.Join(val.Data, "/")
+			case "TSSE":
+				track.Encoding = strings.Join(val.Data, "/")
+			case "TPOS":
+				track.AlbumSet = NewAlbumSet(val)
+			case "TLEN":
+				len, err := strconv.Atoi(strings.Join(val.Data, "/"))
+				if err != nil {
+					log.LogError.Print(err)
+					len = 0
+				}
+				track.Length = len
 			default:
 				track.AdditionalTags = append(track.AdditionalTags, val)
 			}

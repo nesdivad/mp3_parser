@@ -2,11 +2,12 @@ package main
 
 import (
 	"fmt"
-	"log"
 	"os"
 	"os/exec"
 	"path/filepath"
 	"runtime"
+
+	log "github.com/nesdivad/mp3_parser/pkg/mp3log"
 )
 
 func main() {
@@ -32,7 +33,7 @@ func main() {
 		os.Exit(1)
 	}
 
-	log.Printf("Exporting library to the following path: %s", targetPath)
+	log.LogInfo.Printf("Exporting library to the following path: %s", targetPath)
 
 	scriptLines := []string{
 		`set posixPath to system attribute "EXPORT_PATH"`,
@@ -71,5 +72,5 @@ func main() {
 		fmt.Printf("Error while exporting: %v\n", err)
 	}
 
-	log.Println("Library export successful!")
+	log.LogInfo.Println("Library export successful!")
 }
