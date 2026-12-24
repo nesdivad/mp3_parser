@@ -1,6 +1,8 @@
 // Package mp3log wraps the standard go logger with more debug info
 package mp3log
 
+// Source: https://gist.github.com/carol-caires/ca330998d3e41767f2c6ffe2458caa9e
+
 import (
 	"log"
 	"path/filepath"
