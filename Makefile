@@ -1,8 +1,13 @@
-.PHONY: make build
+.PHONY: build build-one
 
 GOOS ?= $(shell go env GOOS)
 GOARCH ?= $(shell go env GOARCH)
 
-build:
+build-one:
 	CGO_ENABLED=0 GOOS=$(GOOS) GOARCH=$(GOARCH) \
-	go build -trimpath -o bin ./cmd/...
+	go build -trimpath -o bin/$(NAME) ./cmd/$(CMD)
+
+build:
+	$(MAKE) build-one NAME=mp3info CMD=parse-mp3
+	$(MAKE) build-one NAME=parse-itunes CMD=parse-itunes
+	$(MAKE) build-one NAME=export-music-library CMD=export-music-library
