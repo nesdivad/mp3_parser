@@ -110,3 +110,8 @@ go test ./...
 
 - [ID3v2.3.0](https://mutagen-specs.readthedocs.io/en/latest/id3/id3v2.3.0.html)
 - [ID3v2.4.0](https://mutagen-specs.readthedocs.io/en/latest/id3/id3v2.4.0-frames.html)
+
+### M4A
+
+- [Atoms in Apple Quicktime file format](https://developer.apple.com/documentation/quicktime-file-format/atoms)
+- [MP4RA atoms](https://mp4ra.org/registered-types/boxes)
