@@ -3,17 +3,20 @@ package main
 import (
 	"bytes"
 	"encoding/binary"
-	"encoding/hex"
 	"flag"
 	"fmt"
 	"io"
 	"os"
 	"strings"
+	"time"
 
+	"github.com/nesdivad/mp3_parser/pkg/domain"
+	"github.com/nesdivad/mp3_parser/pkg/m4a"
 	"github.com/nesdivad/mp3_parser/pkg/mp3log"
 )
 
 var pathFlag string
+var track domain.Track = domain.Track{PurchaseInformation: &domain.PurchaseInformation{}}
 
 var containers = map[string]bool{
 	"moov": true,
@@ -32,8 +35,14 @@ type AtomHeader struct {
 	Type       string
 }
 
+type AtomContent struct {
+	DataType m4a.WellKnownType
+	Locale   uint32
+	Value    []byte
+}
+
 func (a AtomHeader) String() string {
-	return fmt.Sprintf("Header size: %d, Size: %d, Type: %s", a.HeaderSize, a.Size, a.Type)
+	return fmt.Sprintf("Size: %d, Type: %s", a.Size, a.Type)
 }
 
 func main() {
@@ -54,20 +63,20 @@ func main() {
 
 	defer file.Close()
 
-	err = readAtoms(file, 0)
+	err = readAtoms(file, "", 0)
 	if err != nil {
 		mp3log.LogError.Fatal(err)
 	}
+
+	fmt.Printf("track: %v\n", track)
 }
 
-func readAtoms(file io.ReadSeeker, depth int) error {
+func readAtoms(file io.ReadSeeker, parent string, depth int) error {
 	for {
 		header, err := readAtomHeader(file)
 		if err == io.EOF {
 			return nil
 		}
-
-		mp3log.LogInfo.Println(header.String())
 
 		if header.Size == 0 {
 			return nil
@@ -75,9 +84,34 @@ func readAtoms(file io.ReadSeeker, depth int) error {
 
 		contentSize := int64(header.Size - header.HeaderSize)
 
-		if !containers[header.Type] {
-			if _, err = file.Seek(contentSize, io.SeekCurrent); err != nil {
-				mp3log.LogError.Fatal(err)
+		_, isContainer := containers[header.Type]
+		mp3log.LogInfo.Printf("parent is %q, type is %q", parent, header.String())
+
+		if parent == "ilst" {
+			isContainer = true
+		}
+
+		if !isContainer {
+			switch header.Type {
+			case "stsc":
+				break
+			case "data":
+				content := make([]byte, contentSize)
+				if _, err = io.ReadFull(file, content); err != nil {
+					return err
+				}
+
+				// parse data
+				data, err := parseData(content)
+				if err != nil {
+					return err
+				}
+
+				addAtomToTrack(parent, header, data, &track)
+			default:
+				if _, err = file.Seek(contentSize, io.SeekCurrent); err != nil {
+					return err
+				}
 			}
 
 			continue
@@ -85,15 +119,19 @@ func readAtoms(file io.ReadSeeker, depth int) error {
 
 		bContent := make([]byte, contentSize)
 		if _, err := io.ReadFull(file, bContent); err != nil {
-			mp3log.LogError.Fatal(err)
+			return err
 		}
 
-		if header.Type != "mdat" && header.Size < 256 {
-			mp3log.LogInfo.Printf("%s, depth: %d", hex.Dump(bContent), depth)
+		if header.Type == "meta" {
+			if len(bContent) < 4 {
+				return fmt.Errorf("meta has invalid number of bytes: %d", len(bContent))
+			}
+
+			bContent = bContent[4:]
 		}
 
-		if err = readAtoms(bytes.NewReader(bContent), depth+1); err != nil {
-			mp3log.LogError.Fatal(err)
+		if err = readAtoms(bytes.NewReader(bContent), header.Type, depth+1); err != nil {
+			return err
 		}
 	}
 }
@@ -123,4 +161,87 @@ func readAtomHeader(r io.ReadSeeker) (AtomHeader, error) {
 	}
 
 	return header, nil
+}
+
+func parseData(data []byte) (AtomContent, error) {
+	if len(data) < 8 {
+		return AtomContent{}, fmt.Errorf("invalid data, length: %d", len(data))
+	}
+
+	atomContent := AtomContent{
+		DataType: m4a.WellKnownType(binary.BigEndian.Uint32(data[:4])),
+		Locale:   binary.BigEndian.Uint32(data[4:8]),
+		Value:    data[8:],
+	}
+
+	return atomContent, nil
+}
+
+func addAtomToTrack(parent string, header AtomHeader, content AtomContent, t *domain.Track) error {
+	switch parent {
+	case "\xa9nam":
+		t.Title = getUtf8String(content.Value)
+	case "\xa9ART":
+		t.Artist.LeadPerformer = getUtf8String(content.Value)
+	case "aART":
+		t.Album.Artist.LeadPerformer = getUtf8String(content.Value)
+	case "\xa9alb":
+		t.Album.Name = getUtf8String(content.Value)
+	case "\xa9grp":
+		t.Label = getUtf8String(content.Value)
+	case "\xa9cmt":
+		t.Comment = getUtf8String(content.Value)
+	case "gnre":
+	case "\xa9gen":
+		t.Genre = getUtf8String(content.Value)
+	case "\xa9day":
+		date := getUtf8String(content.Value)
+		t.Date = date
+		releaseDate, err := time.Parse(time.RFC3339, date)
+		if err == nil {
+			t.Year = releaseDate.Year()
+		}
+	case "trkn":
+		// TODO: parse binary
+		break
+	case "disk":
+		// TODO: parse binary
+		break
+	case "tmpo":
+		t.BeatsPerMinute = int(binary.BigEndian.Uint16(content.Value))
+	case "\xa9lyr":
+		t.Lyrics.Data = getUtf8String(content.Value)
+	case "covr":
+		// TODO: parse album cover
+		break
+	case "cprt":
+		t.PurchaseInformation.Copyright = getUtf8String(content.Value)
+	case "cpil":
+		partOfCompilation := content.Value[0] != 0
+		mp3log.LogInfo.Printf("part of compilation: %v", partOfCompilation)
+	case "pgap":
+		gaplessPlayback := len(content.Value) == 1 && content.Value[0] != 0
+		mp3log.LogInfo.Printf("gapless playback: %v", gaplessPlayback)
+	case "purd":
+		dateOfPurchase, err := time.Parse(time.RFC3339, getUtf8String(content.Value))
+		if err == nil {
+			t.PurchaseInformation.DateOfPurchase = &dateOfPurchase
+		}
+	case "stik":
+		// TODO: media type
+		break
+	case "ownr":
+		t.PurchaseInformation.Owner = getUtf8String(content.Value)
+	case "sfID":
+		storefront := m4a.StorefrontID(binary.BigEndian.Uint32(content.Value))
+		t.PurchaseInformation.Storefront = storefront.String()
+	default:
+		mp3log.LogWarning.Printf("unhandled parent %q, type %q: %d bytes", parent, header.Type, len(content.Value))
+	}
+
+	return nil
+}
+
+func getUtf8String(data []byte) string {
+	return strings.Trim(string(data), " ")
 }

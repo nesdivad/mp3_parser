@@ -2,11 +2,12 @@
 package domain
 
 import (
+	"fmt"
 	"strconv"
 	"strings"
 
 	id3 "github.com/nesdivad/mp3_parser/pkg/id3"
-	log "github.com/nesdivad/mp3_parser/pkg/mp3log"
+	"github.com/nesdivad/mp3_parser/pkg/mp3log"
 )
 
 type Track struct {
@@ -24,14 +25,13 @@ type Track struct {
 	Year                int                  `json:"year"`
 	TrackPosition       int                  `json:"trackPosition"`
 	TrackTotal          int                  `json:"trackTotal"`
+	BeatsPerMinute      int                  `json:"bpm"`
 	Genre               string               `json:"genre"`
 	Date                string               `json:"date"`
 	Label               string               `json:"label"`
 	PurchaseInformation *PurchaseInformation `json:"purchaseInformation"`
-	Licensee            string               `json:"licensee"`
 	AdditionalTags      []id3.BaseTag        `json:"additionalTags"`
 	Mood                string               `json:"mood"`
-	FileLocation        string               `json:"fileLocation"`
 	Encoding            string               `json:"encoding"`
 }
 
@@ -45,22 +45,23 @@ func (track *Track) enrichFromAdditionalTags() {
 				track.Label = val.Data
 			}
 		default:
-			log.LogWarning.Printf("Frame not handled: %s", val.Tag())
+			mp3log.LogWarning.Printf("Frame not handled: %s", val.Tag())
 		}
 	}
 }
 
 func NewTrack(tags []id3.BaseTag) Track {
-	track := Track{
-		AdditionalTags: make([]id3.BaseTag, 0),
-	}
+	track := Track{PurchaseInformation: &PurchaseInformation{}}
 	artist := Artist{}
 	for _, tag := range tags {
 		switch val := tag.(type) {
 		case *id3.CommentsFrame:
 			track.Comment = val.Data
 		case *id3.OWNEFrame:
-			track.PurchaseInformation = NewPurchaseInformation(val)
+			track.PurchaseInformation.Currency = val.PurchaseInformation.Currency
+			track.PurchaseInformation.Price = val.PurchaseInformation.PricePaid
+			track.PurchaseInformation.DateOfPurchase = val.DateOfPurchase
+			track.PurchaseInformation.Seller = val.Seller
 		case *id3.LyricsFrame:
 			track.Lyrics = NewLyrics(val.Data, val.Language, val.Description)
 		case *id3.SYLTFrame:
@@ -86,7 +87,7 @@ func NewTrack(tags []id3.BaseTag) Track {
 			case "TDAT":
 				track.Date = strings.Join(val.Data, "/")
 			case "TOWN":
-				track.Licensee = strings.Join(val.Data, "/")
+				track.PurchaseInformation.Owner = strings.Join(val.Data, "/")
 			case "TMOO":
 				track.Mood = strings.Join(val.Data, "/")
 			case "TSSE":
@@ -96,12 +97,12 @@ func NewTrack(tags []id3.BaseTag) Track {
 			case "TLEN":
 				len, err := strconv.Atoi(strings.Join(val.Data, "/"))
 				if err != nil {
-					log.LogError.Print(err)
+					mp3log.LogError.Print(err)
 					len = 0
 				}
 				track.Length = len
 			default:
-				track.AdditionalTags = append(track.AdditionalTags, val)
+				mp3log.LogWarning.Printf("%q: frame not handled", val.Type)
 			}
 		case *id3.APICFrame:
 			track.AlbumCover.Data = val.PictureData
@@ -114,13 +115,13 @@ func NewTrack(tags []id3.BaseTag) Track {
 			case "TYER":
 				track.Year = val.Data
 			default:
-				track.AdditionalTags = append(track.AdditionalTags, val)
+				mp3log.LogWarning.Printf("%q: frame not handled", val.Type)
 			}
 		case *id3.UserDefinedFrame:
-			track.AdditionalTags = append(track.AdditionalTags, val)
+			mp3log.LogWarning.Printf("%q: frame not handled", val.Type)
 
 		default:
-			track.AdditionalTags = append(track.AdditionalTags, val)
+			mp3log.LogWarning.Printf("%q: frame not handled", tag.Tag())
 		}
 	}
 
@@ -130,4 +131,44 @@ func NewTrack(tags []id3.BaseTag) Track {
 	track.enrichFromAdditionalTags()
 
 	return track
+}
+
+func (track Track) String() string {
+	var sb strings.Builder
+
+	add := func(name string, value any) {
+		text := fmt.Sprint(value)
+		if text == "" || text == "0" {
+			return // hopp over tomme felter
+		}
+		fmt.Fprintf(&sb, "%-13s %s\n", name+":", text)
+	}
+
+	add("Title", track.Title)
+	add("Artist", track.Artist)
+	add("Album", track.Album)
+	add("Album set", track.AlbumSet)
+	if track.TrackPosition != 0 {
+		add("Track", fmt.Sprintf("%d/%d", track.TrackPosition, track.TrackTotal))
+	}
+	add("Length", track.Length)
+	add("Year", track.Year)
+	add("Date", track.Date)
+	add("Genre", track.Genre)
+	add("Mood", track.Mood)
+	add("BPM", track.BeatsPerMinute)
+	add("Label", track.Label)
+	add("ISRC", track.ISRC)
+	add("Encoding", track.Encoding)
+	add("Play count", track.PlayCounter)
+	add("Comment", track.Comment)
+	if track.PurchaseInformation != nil {
+		add("Purchase", fmt.Sprintf("%+v", *track.PurchaseInformation))
+	}
+	if len(track.AdditionalTags) > 0 {
+		add("Other tags", len(track.AdditionalTags))
+	}
+
+	result := sb.String()
+	return result
 }

@@ -11,9 +11,9 @@ import (
 )
 
 var (
-	LogInfo    = log.New(LogWriter{}, "INFO: ", 0)
-	LogWarning = log.New(LogWriter{}, "WARN: ", 0)
-	LogError   = log.New(LogWriter{}, "ERR: ", 0)
+	LogInfo    = log.New(LogWriter{}, "\x1b[34mINFO:\x1b[0m ", 0)
+	LogWarning = log.New(LogWriter{}, "\x1b[33mWARN:\x1b[0m ", 0)
+	LogError   = log.New(LogWriter{}, "\x1b[31mERR:\x1b[0m ", 0)
 )
 
 type LogWriter struct{}
