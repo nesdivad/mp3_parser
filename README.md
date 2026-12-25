@@ -115,3 +115,5 @@ go test ./...
 
 - [Atoms in Apple Quicktime file format](https://developer.apple.com/documentation/quicktime-file-format/atoms)
 - [MP4RA atoms](https://mp4ra.org/registered-types/boxes)
+- [Sample description atom](https://developer.apple.com/documentation/quicktime-file-format/sample_description_atom)
+- [iTunes metadata](https://github.com/sergiomb2/libmp4v2/wiki/iTunesMetadata)

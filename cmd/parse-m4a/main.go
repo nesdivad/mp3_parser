@@ -93,14 +93,21 @@ func readAtoms(file io.ReadSeeker, parent string, depth int) error {
 
 		if !isContainer {
 			switch header.Type {
-			case "stsc":
-				break
-			case "data":
-				content := make([]byte, contentSize)
-				if _, err = io.ReadFull(file, content); err != nil {
+			case "stsd":
+				content, err := readContent(file, contentSize)
+				if err != nil {
 					return err
 				}
-
+				stsd, err := m4a.NewSampleDescriptionAtom(content)
+				if err != nil {
+					return err
+				}
+				mp3log.LogInfo.Print(stsd.String())
+			case "data":
+				content, err := readContent(file, contentSize)
+				if err != nil {
+					return err
+				}
 				// parse data
 				data, err := parseData(content)
 				if err != nil {
@@ -117,8 +124,8 @@ func readAtoms(file io.ReadSeeker, parent string, depth int) error {
 			continue
 		}
 
-		bContent := make([]byte, contentSize)
-		if _, err := io.ReadFull(file, bContent); err != nil {
+		bContent, err := readContent(file, contentSize)
+		if err != nil {
 			return err
 		}
 
@@ -244,4 +251,13 @@ func addAtomToTrack(parent string, header AtomHeader, content AtomContent, t *do
 
 func getUtf8String(data []byte) string {
 	return strings.Trim(string(data), " ")
+}
+
+func readContent(r io.Reader, size int64) ([]byte, error) {
+	content := make([]byte, size)
+	if _, err := io.ReadFull(r, content); err != nil {
+		return nil, err
+	}
+
+	return content, nil
 }
