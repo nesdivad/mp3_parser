@@ -1,7 +1,6 @@
 package domain
 
 import (
-	id3 "github.com/nesdivad/mp3_parser/pkg/id3"
 	"time"
 )
 
@@ -11,14 +10,6 @@ type PurchaseInformation struct {
 	DateOfPurchase *time.Time `json:"dateOfPurchase"`
 	Seller         string     `json:"seller"`
 	Owner          string     `json:"owner"`
-}
-
-func NewPurchaseInformation(frame *id3.OWNEFrame) *PurchaseInformation {
-	return &PurchaseInformation{
-		Price:          frame.PurchaseInformation.PricePaid,
-		Currency:       frame.PurchaseInformation.Currency,
-		DateOfPurchase: frame.DateOfPurchase,
-		Seller:         frame.Seller,
-		Owner:          "",
-	}
+	Storefront     string     `json:"storefront"`
+	Copyright      string     `json:"copyright"`
 }

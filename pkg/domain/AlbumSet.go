@@ -1,6 +1,7 @@
 package domain
 
 import (
+	"fmt"
 	"strconv"
 	"strings"
 
@@ -19,4 +20,8 @@ func NewAlbumSet(t *id3.TextSliceFrame) AlbumSet {
 	a.Total, _ = strconv.Atoi(strings.Trim(total, " \t\r\n\x00"))
 
 	return a
+}
+
+func (albumSet AlbumSet) String() string {
+	return fmt.Sprintf("set %d of %d", albumSet.Position, albumSet.Total)
 }

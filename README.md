@@ -6,7 +6,6 @@ A Go library and set of command line tools for reading ID3v2 tags from mp3 files
 
 - Parses ID3v2.3 and ID3v2.4 tags without external tag libraries.
 - Maps frames to a `domain.Track` with title, artist, album, cover art, lyrics (plain and synchronized), track/disc position, length, year, genre, purchase information and more.
-- Frames without a dedicated field are kept in `AdditionalTags`.
 - Recovers from corrupt or truncated frames by scanning ahead for the next known frame ID.
 - Reads the `Library.xml` exported from Apple Music and checks that each track's file exists.
 
@@ -110,3 +109,10 @@ go test ./...
 
 - [ID3v2.3.0](https://mutagen-specs.readthedocs.io/en/latest/id3/id3v2.3.0.html)
 - [ID3v2.4.0](https://mutagen-specs.readthedocs.io/en/latest/id3/id3v2.4.0-frames.html)
+
+### M4A
+
+- [Atoms in Apple Quicktime file format](https://developer.apple.com/documentation/quicktime-file-format/atoms)
+- [MP4RA atoms](https://mp4ra.org/registered-types/boxes)
+- [Sample description atom](https://developer.apple.com/documentation/quicktime-file-format/sample_description_atom)
+- [iTunes metadata](https://github.com/sergiomb2/libmp4v2/wiki/iTunesMetadata)
