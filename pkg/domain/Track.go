@@ -60,7 +60,7 @@ func NewTrack(tags []id3.BaseTag) Track {
 			case "TPE1":
 				artist.LeadPerformer = strings.Join(val.Data, "/")
 			case "TPE2":
-				artist.Band = strings.Join(val.Data, "/")
+				track.Album.Artist.LeadPerformer = strings.Join(val.Data, "/")
 			case "TCON":
 				track.Genre = strings.Join(val.Data, "/")
 			case "TRCK":
@@ -139,6 +139,8 @@ func (track Track) String() string {
 	add("Artist", track.Artist)
 	add("Album", track.Album)
 	add("Album set", track.AlbumSet)
+	add("Album cover mimeType", track.AlbumCover.MimeType)
+	add("Album cover datalength", len(track.AlbumCover.Data))
 	if track.TrackPosition != 0 {
 		add("Track", fmt.Sprintf("%d/%d", track.TrackPosition, track.TrackTotal))
 	}

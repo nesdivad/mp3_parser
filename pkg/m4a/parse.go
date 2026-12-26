@@ -54,7 +54,6 @@ func readAtoms(r io.ReadSeeker, parent string, depth int, track *domain.Track) e
 		contentSize := int64(header.Size - header.HeaderSize)
 
 		_, isContainer := containers[header.Type]
-		mp3log.LogInfo.Printf("parent is %q, type is %q", parent, header.String())
 
 		if parent == "ilst" {
 			isContainer = true
