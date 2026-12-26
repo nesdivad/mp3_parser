@@ -149,3 +149,20 @@ func TestNewAudioSampleEntry_DataShorterThanSizeReturnsError(t *testing.T) {
 		t.Fatal("expected error for truncated data, got nil")
 	}
 }
+
+func TestNewAudioSampleEntry_SizeZeroESDSExtendsToEnd(t *testing.T) {
+	esds := append([]byte{0x00, 0x00, 0x00, 0x00, 'e', 's', 'd', 's'}, esdsContent()...)
+	data := sampleEntry(0, esds)
+
+	entry, err := NewAudioSampleEntry(uint32(len(data)), data)
+	if err != nil {
+		t.Fatalf("unexpected error: %v", err)
+	}
+
+	if entry.ESDescriptor == nil {
+		t.Fatal("expected ESDescriptor from size-zero esds, got nil")
+	}
+	if config := entry.ESDescriptor.DecoderConfig; config == nil || config.AvgBitrate != 128000 {
+		t.Errorf("expected DecoderConfig with avgBitrate 128000, got %v", config)
+	}
+}

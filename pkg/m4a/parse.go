@@ -53,11 +53,16 @@ func readAtoms(r io.ReadSeeker, parent string, depth int, track *domain.Track, h
 			return err
 		}
 
-		if header.Size == 0 {
-			return nil
-		}
-
 		contentSize := int64(header.Size - header.HeaderSize)
+		if header.Size == 0 {
+			// Size 0 means the atom extends to the end of the file.
+			if contentSize, err = remainingBytes(r); err != nil {
+				return err
+			}
+		}
+		if contentSize < 0 {
+			return fmt.Errorf("invalid size %d for atom %q", header.Size, header.Type)
+		}
 
 		_, isContainer := containers[header.Type]
 
@@ -116,7 +121,9 @@ func readAtoms(r io.ReadSeeker, parent string, depth int, track *domain.Track, h
 					return err
 				}
 
-				addAtomToTrack(parent, header, data, track)
+				if err := addAtomToTrack(parent, header, data, track); err != nil {
+					return err
+				}
 			default:
 				if _, err = r.Seek(contentSize, io.SeekCurrent); err != nil {
 					return err

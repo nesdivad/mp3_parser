@@ -75,10 +75,38 @@ func parseData(data []byte) (atomContent, error) {
 	return content, nil
 }
 
+// remainingBytes returns the number of bytes from the current position to the end of r.
+func remainingBytes(r io.Seeker) (int64, error) {
+	position, err := r.Seek(0, io.SeekCurrent)
+	if err != nil {
+		return 0, err
+	}
+
+	end, err := r.Seek(0, io.SeekEnd)
+	if err != nil {
+		return 0, err
+	}
+
+	if _, err := r.Seek(position, io.SeekStart); err != nil {
+		return 0, err
+	}
+
+	remaining := end - position
+	return remaining, nil
+}
+
 func readContent(r io.Reader, size int64) ([]byte, error) {
-	content := make([]byte, size)
-	if _, err := io.ReadFull(r, content); err != nil {
+	if size < 0 {
+		return nil, fmt.Errorf("invalid atom content size: %d", size)
+	}
+
+	content, err := io.ReadAll(io.LimitReader(r, size))
+	if err != nil {
 		return nil, err
+	}
+
+	if int64(len(content)) != size {
+		return nil, io.ErrUnexpectedEOF
 	}
 
 	return content, nil

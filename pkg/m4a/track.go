@@ -21,8 +21,6 @@ func addAtomToTrack(parent string, header atomHeader, content atomContent, t *do
 		t.Album.Artist.LeadPerformer = getUtf8String(content.Value)
 	case "\xa9alb":
 		t.Album.Name = getUtf8String(content.Value)
-	case "\xa9grp":
-		t.Label = getUtf8String(content.Value)
 	case "\xa9cmt":
 		t.Comment = getUtf8String(content.Value)
 	case "\xa9gen":
@@ -61,7 +59,9 @@ func addAtomToTrack(parent string, header atomHeader, content atomContent, t *do
 		}
 		cover, err := getAlbumCover(content)
 		if err != nil {
-			return err
+			// A broken cover should not make the whole track fail.
+			mp3log.LogWarning.Printf("skipping album cover: %v", err)
+			break
 		}
 		t.AlbumCover = cover
 	case "cprt":

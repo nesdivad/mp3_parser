@@ -70,11 +70,11 @@ func parseSampleEntryChildren(data []byte, entry *AudioSampleEntry) error {
 			return err
 		}
 
-		if header.Size == 0 {
-			return nil
-		}
-
 		contentSize := int64(header.Size - header.HeaderSize)
+		if header.Size == 0 {
+			// Size 0 means the atom extends to the end of the sample entry.
+			contentSize = int64(r.Len())
+		}
 		if contentSize > int64(r.Len()) {
 			return fmt.Errorf("sample entry child atom %q: size %d exceeds remaining %d bytes", header.Type, contentSize, r.Len())
 		}
@@ -151,14 +151,12 @@ func NewSampleDescriptionAtom(data []byte) (SampleDescriptionAtom, error) {
 		if len(tableData) < 4 {
 			return SampleDescriptionAtom{}, fmt.Errorf("invalid length for tableData: %d", len(tableData))
 		}
-		tableReader := bytes.NewReader(tableData)
 		entrySize := binary.BigEndian.Uint32(tableData[:4])
-		entryData := make([]byte, entrySize)
-
-		if _, err := io.ReadFull(tableReader, entryData); err != nil {
-			return SampleDescriptionAtom{}, err
+		if entrySize < 36 || uint64(entrySize) > uint64(len(tableData)) {
+			return SampleDescriptionAtom{}, fmt.Errorf("invalid audio sample entry size: %d, remaining bytes: %d", entrySize, len(tableData))
 		}
 
+		entryData := tableData[:entrySize]
 		audioSampleEntry, err := NewAudioSampleEntry(entrySize, entryData)
 		if err != nil {
 			return SampleDescriptionAtom{}, err
