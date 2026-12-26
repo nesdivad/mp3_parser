@@ -79,10 +79,10 @@ func (a AudioSampleEntry) String() string {
 }
 
 type SampleDescriptionAtom struct {
-	Version         int8
-	Flags           []byte
-	NumberOfEntries uint64
-	Table           []AudioSampleEntry
+	Version          int8
+	Flags            []byte
+	NumberOfEntries  uint64
+	AudioSampleEntry AudioSampleEntry
 }
 
 func NewSampleDescriptionAtom(data []byte) (SampleDescriptionAtom, error) {
@@ -92,17 +92,15 @@ func NewSampleDescriptionAtom(data []byte) (SampleDescriptionAtom, error) {
 
 	numberOfEntries := uint64(binary.BigEndian.Uint32(data[4:8]))
 	atom := SampleDescriptionAtom{
-		Version:         int8(data[0]),
-		Flags:           data[1:4],
-		NumberOfEntries: numberOfEntries,
-		Table:           []AudioSampleEntry{},
+		Version:          int8(data[0]),
+		Flags:            data[1:4],
+		NumberOfEntries:  numberOfEntries,
+		AudioSampleEntry: AudioSampleEntry{},
 	}
 
-	i := 0
-	tableData := data[8:]
-	tableReader := bytes.NewReader(tableData)
-
-	for i < int(numberOfEntries) {
+	if numberOfEntries > 0 {
+		tableData := data[8:]
+		tableReader := bytes.NewReader(tableData)
 		entrySize := binary.BigEndian.Uint32(tableData[:4])
 		entryData := make([]byte, entrySize)
 
@@ -115,14 +113,12 @@ func NewSampleDescriptionAtom(data []byte) (SampleDescriptionAtom, error) {
 			return SampleDescriptionAtom{}, err
 		}
 
-		atom.Table = append(atom.Table, audioSampleEntry)
-
-		i++
+		atom.AudioSampleEntry = audioSampleEntry
 	}
 
 	return atom, nil
 }
 
 func (s SampleDescriptionAtom) String() string {
-	return fmt.Sprintf("version %d, number of entries %d", s.Version, s.NumberOfEntries)
+	return fmt.Sprintf("version %d, number of entries %d, sample entry: %s", s.Version, s.NumberOfEntries, s.AudioSampleEntry)
 }
