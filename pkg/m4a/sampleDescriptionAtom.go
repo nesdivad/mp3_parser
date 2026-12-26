@@ -148,6 +148,9 @@ func NewSampleDescriptionAtom(data []byte) (SampleDescriptionAtom, error) {
 
 	if numberOfEntries > 0 {
 		tableData := data[8:]
+		if len(tableData) < 4 {
+			return SampleDescriptionAtom{}, fmt.Errorf("invalid length for tableData: %d", len(tableData))
+		}
 		tableReader := bytes.NewReader(tableData)
 		entrySize := binary.BigEndian.Uint32(tableData[:4])
 		entryData := make([]byte, entrySize)

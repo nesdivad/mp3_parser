@@ -33,18 +33,24 @@ func ParseFile(path string) (domain.Track, error) {
 // Parse reads the atoms in r and maps their metadata to a Track.
 func Parse(r io.ReadSeeker) (domain.Track, error) {
 	track := domain.Track{PurchaseInformation: &domain.PurchaseInformation{}}
-	if err := readAtoms(r, "", 0, &track); err != nil {
+	if err := readAtoms(r, "", 0, &track, nil); err != nil {
 		return domain.Track{}, err
 	}
 
 	return track, nil
 }
 
-func readAtoms(r io.ReadSeeker, parent string, depth int, track *domain.Track) error {
+// handler is the handler type ('soun', 'text', ...) of the enclosing 'trak',
+// or nil outside a 'trak'.
+func readAtoms(r io.ReadSeeker, parent string, depth int, track *domain.Track, handler *string) error {
 	for {
 		header, err := readAtomHeader(r)
 		if err == io.EOF {
 			return nil
+		}
+
+		if err != nil {
+			return err
 		}
 
 		if header.Size == 0 {
@@ -61,10 +67,27 @@ func readAtoms(r io.ReadSeeker, parent string, depth int, track *domain.Track) e
 
 		if !isContainer {
 			switch header.Type {
+			case "hdlr":
+				content, err := readContent(r, contentSize)
+				if err != nil {
+					return err
+				}
+				// 'meta' also has an 'hdlr'; only the one in 'mdia' says what kind of track this is.
+				if parent != "mdia" || handler == nil {
+					break
+				}
+				if len(content) < 12 {
+					return fmt.Errorf("hdlr has invalid number of bytes: %d", len(content))
+				}
+				*handler = string(content[8:12])
 			case "stsd":
 				content, err := readContent(r, contentSize)
 				if err != nil {
 					return err
+				}
+				if handler == nil || *handler != "soun" {
+					mp3log.LogInfo.Print("skipping stsd outside an audio track")
+					break
 				}
 				stsd, err := NewSampleDescriptionAtom(content)
 				if err != nil {
@@ -116,7 +139,12 @@ func readAtoms(r io.ReadSeeker, parent string, depth int, track *domain.Track) e
 			bContent = bContent[4:]
 		}
 
-		if err = readAtoms(bytes.NewReader(bContent), header.Type, depth+1, track); err != nil {
+		childHandler := handler
+		if header.Type == "trak" {
+			childHandler = new(string)
+		}
+
+		if err = readAtoms(bytes.NewReader(bContent), header.Type, depth+1, track, childHandler); err != nil {
 			return err
 		}
 	}
