@@ -103,6 +103,9 @@ func readAtoms(file io.ReadSeeker, parent string, depth int) error {
 					return err
 				}
 				mp3log.LogInfo.Print(stsd.String())
+				for _, a := range stsd.Table {
+					mp3log.LogInfo.Print(a.String())
+				}
 			case "data":
 				content, err := readContent(file, contentSize)
 				if err != nil {
