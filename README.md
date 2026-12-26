@@ -5,6 +5,7 @@ A Go library and set of command line tools for reading ID3v2 tags from mp3 files
 ## Features
 
 - Parses ID3v2.3 and ID3v2.4 tags without external tag libraries.
+- Parses M4A atoms and iTunes metadata.
 - Maps frames to a `domain.Track` with title, artist, album, cover art, lyrics (plain and synchronized), track/disc position, length, year, genre, purchase information and more.
 - Recovers from corrupt or truncated frames by scanning ahead for the next known frame ID.
 - Reads the `Library.xml` exported from Apple Music and checks that each track's file exists.
@@ -35,18 +36,32 @@ make build-one CMD=parse-mp3 NAME=mp3info
 
 ## Commands
 
-### mp3parser (`cmd/parse-mp3`)
+### mp3info (`cmd/parse-mp3`)
 
 Parses the ID3 tag of a single mp3 file and prints the track as JSON.
 
 ```sh
-bin/mp3parser -path song.mp3
-bin/mp3parser -path song.mp3 -output track.json
+bin/mp3info -path song.mp3
+bin/mp3info -path song.mp3 -output track.json
 ```
 
 | Flag      | Description                                  |
 |-----------|----------------------------------------------|
 | `-path`   | Path to the mp3 file (required)              |
+| `-output` | Write the JSON to this file instead of stdout |
+
+### m4ainfo (`cmd/parse-m4a`)
+
+Parses iTunes metadata and audio properties from a single M4A file and prints the track as JSON.
+
+```sh
+bin/m4ainfo -path song.m4a
+bin/m4ainfo -path song.m4a -output track.json
+```
+
+| Flag      | Description                                  |
+|-----------|----------------------------------------------|
+| `-path`   | Path to the M4A file (required)              |
 | `-output` | Write the JSON to this file instead of stdout |
 
 ### parse-itunes
@@ -94,6 +109,7 @@ fmt.Println(track.Title, track.Artist.LeadPerformer)
 | Package              | Contents                                                        |
 |----------------------|-----------------------------------------------------------------|
 | `pkg/mp3`            | Entry point: reads the header and frames and builds a `Track`   |
+| `pkg/m4a`            | Reads M4A atoms and maps iTunes metadata to a `Track`           |
 | `pkg/id3`            | Header, flags and frame parsers, text decoding for v3 and v4    |
 | `pkg/domain`         | `Track`, `Album`, `Artist`, `Lyrics` and other domain types     |
 | `pkg/domain/itunes`  | Types for the Apple Music plist and track validation            |
