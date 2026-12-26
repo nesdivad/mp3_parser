@@ -14,7 +14,7 @@ var pathFlag string
 var outputFlag string
 
 func init() {
-	flag.StringVar(&pathFlag, "path", "", "The root directory for which to start scanning for mp3-files")
+	flag.StringVar(&pathFlag, "path", "", "Path to the mp3 file")
 	flag.StringVar(&outputFlag, "output", "", "Store the output in a file. Defaults to stdout")
 }
 
