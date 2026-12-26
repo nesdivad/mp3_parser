@@ -3,34 +3,34 @@ package m4a
 import (
 	"bytes"
 	"encoding/binary"
-	"encoding/hex"
 	"fmt"
 	"io"
-	"strings"
+
+	"github.com/nesdivad/mp3_parser/pkg/mp3log"
 )
 
 type AudioSampleEntry struct {
-	Size               uint32 // 4
-	DataFormat         string // 8
-	Reserved           []byte // 14, 6 reserved bytes
-	DataReferenceIndex uint16 // 16
-	Version            uint16 // 18
-	RevisionLevel      uint16 // 20
-	Vendor             uint32 // 24
-	NumberOfChannels   uint16 // 26
-	SampleSize         uint16 // 28
-	CompressionID      uint16 // 30
-	PacketSize         uint16 // 32
-	SampleRate         uint32 // 36
-	Data               []byte // 36:size
+	Size               uint32        // 4
+	DataFormat         string        // 8
+	Reserved           []byte        // 14, 6 reserved bytes
+	DataReferenceIndex uint16        // 16
+	Version            uint16        // 18
+	RevisionLevel      uint16        // 20
+	Vendor             uint32        // 24
+	NumberOfChannels   uint16        // 26
+	SampleSize         uint16        // 28
+	CompressionID      uint16        // 30
+	PacketSize         uint16        // 32
+	SampleRate         uint32        // 36
+	ESDescriptor       *ESDescriptor // from the 'esds' child atom, nil if missing
 }
 
 func NewAudioSampleEntry(size uint32, data []byte) (AudioSampleEntry, error) {
-	if size < 36 {
-		return AudioSampleEntry{}, fmt.Errorf("invalid data length: %d", len(data))
+	if size < 36 || len(data) < int(size) {
+		return AudioSampleEntry{}, fmt.Errorf("invalid data length: %d, size: %d", len(data), size)
 	}
 
-	return AudioSampleEntry{
+	entry := AudioSampleEntry{
 		Size:               size,
 		DataFormat:         string(data[4:8]),
 		Reserved:           data[8:14],
@@ -44,12 +44,60 @@ func NewAudioSampleEntry(size uint32, data []byte) (AudioSampleEntry, error) {
 		PacketSize:         binary.BigEndian.Uint16(data[30:32]),
 		// Stored as 16.16 fixed-point; shift out the fraction to get Hz.
 		SampleRate: binary.BigEndian.Uint32(data[32:36]) >> 16,
-		Data:       data[36:size],
-	}, nil
+	}
+
+	if entry.Version != 0 {
+		mp3log.LogWarning.Printf("audio sample entry version %d not supported, skipping child atoms", entry.Version)
+		return entry, nil
+	}
+
+	if err := parseSampleEntryChildren(data[36:size], &entry); err != nil {
+		return AudioSampleEntry{}, err
+	}
+
+	return entry, nil
+}
+
+// parseSampleEntryChildren reads the child atoms that follow a version 0 sound sample description.
+func parseSampleEntryChildren(data []byte, entry *AudioSampleEntry) error {
+	r := bytes.NewReader(data)
+	for {
+		header, err := readAtomHeader(r)
+		if err == io.EOF {
+			return nil
+		}
+		if err != nil {
+			return err
+		}
+
+		if header.Size == 0 {
+			return nil
+		}
+
+		contentSize := int64(header.Size - header.HeaderSize)
+		if contentSize > int64(r.Len()) {
+			return fmt.Errorf("sample entry child atom %q: size %d exceeds remaining %d bytes", header.Type, contentSize, r.Len())
+		}
+
+		content, err := readContent(r, contentSize)
+		if err != nil {
+			return err
+		}
+
+		switch header.Type {
+		case "esds":
+			esds, err := parseESDS(content)
+			if err != nil {
+				return err
+			}
+			entry.ESDescriptor = esds
+		default:
+			mp3log.LogInfo.Printf("sample entry child atom %q not handled", header.Type)
+		}
+	}
 }
 
 func (a AudioSampleEntry) String() string {
-	bef, _, _ := strings.Cut(hex.Dump(a.Data), "free")
 	return fmt.Sprintf(`Audio sample entry:
 	Size               %d
 	DataFormat         %q
@@ -62,7 +110,7 @@ func (a AudioSampleEntry) String() string {
 	CompressionID      %d
 	PacketSize         %d
 	SampleRate         %d
-	Data               %v
+	ESDescriptor       %v
 	`,
 		a.Size,
 		a.DataFormat,
@@ -75,7 +123,7 @@ func (a AudioSampleEntry) String() string {
 		a.CompressionID,
 		a.PacketSize,
 		a.SampleRate,
-		bef)
+		a.ESDescriptor)
 }
 
 type SampleDescriptionAtom struct {

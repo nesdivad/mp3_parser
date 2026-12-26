@@ -79,6 +79,17 @@ func addAudioPropertiesToTrack(stsd SampleDescriptionAtom, t *domain.Track) {
 	t.AudioProperties.NumberOfChannels = stsd.AudioSampleEntry.NumberOfChannels
 	t.AudioProperties.SampleRate = stsd.AudioSampleEntry.SampleRate
 	t.AudioProperties.SampleSize = stsd.AudioSampleEntry.SampleSize
+
+	esds := stsd.AudioSampleEntry.ESDescriptor
+	if esds == nil || esds.DecoderConfig == nil {
+		return
+	}
+
+	t.AudioProperties.Bitrate = esds.DecoderConfig.AvgBitrate
+	t.AudioProperties.MaxBitrate = esds.DecoderConfig.MaxBitrate
+	if esds.DecoderConfig.AudioSpecificConfig != nil {
+		t.AudioProperties.Codec = esds.DecoderConfig.AudioSpecificConfig.ObjectTypeName()
+	}
 }
 
 func getUtf8String(data []byte) string {
