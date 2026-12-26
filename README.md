@@ -104,6 +104,8 @@ fmt.Println(track.Title, track.Artist.LeadPerformer)
 
 `mp3.Parse(r io.Reader)` does the same for any reader positioned at the start of an ID3 tag.
 
+`track.AudioProperties.Length` is the length in milliseconds. It is read from the Xing/Info or VBRI header in the first MPEG frame. Without such a header it is estimated from the bitrate and the file size, with the ID3v2 and ID3v1 tags excluded. If `r` is not an `io.Seeker`, the estimate reads `r` to the end.
+
 ## Packages
 
 | Package              | Contents                                                        |

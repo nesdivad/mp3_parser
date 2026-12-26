@@ -35,6 +35,11 @@ func ParseFile(path string) (domain.Track, error) {
 }
 
 // Parse reads an ID3v2 tag from the start of r and maps it to a Track.
+//
+// AudioProperties.Length is the length of the audio in milliseconds. It is
+// taken from the Xing/Info or VBRI header in the first MPEG frame, or
+// estimated from the bitrate and the size of the audio (ID3 tags excluded).
+// If no MPEG frame is found, the value of the TLEN frame is kept.
 func Parse(r io.Reader) (domain.Track, error) {
 	header, err := readHeader(r)
 	if err != nil {
@@ -46,7 +51,17 @@ func Parse(r io.Reader) (domain.Track, error) {
 		return domain.Track{}, err
 	}
 
-	return domain.NewTrack(tags), nil
+	track := domain.NewTrack(tags)
+
+	length, err := readLength(r)
+	if err != nil {
+		return domain.Track{}, fmt.Errorf("read audio length: %w", err)
+	}
+	if length > 0 {
+		track.AudioProperties.Length = length
+	}
+
+	return track, nil
 }
 
 func readHeader(r io.Reader) (id3.ID3Header, error) {
