@@ -73,6 +73,17 @@ func readAtoms(r io.ReadSeeker, parent string, depth int, track *domain.Track) e
 				}
 				mp3log.LogInfo.Print(stsd.String())
 				addAudioPropertiesToTrack(stsd, track)
+			case "mvhd":
+				content, err := readContent(r, contentSize)
+				if err != nil {
+					return err
+				}
+				mvhd, err := NewMovieHeaderAtom(content)
+				if err != nil {
+					return err
+				}
+				mp3log.LogInfo.Print(mvhd.String())
+				track.AudioProperties.Length = int(mvhd.DurationMilliseconds())
 			case "data":
 				content, err := readContent(r, contentSize)
 				if err != nil {
