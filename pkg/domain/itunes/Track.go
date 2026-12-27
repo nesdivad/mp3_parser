@@ -8,7 +8,7 @@ import (
 )
 
 type Track struct {
-	TrackID       int    `json:"track_id"`
+	TrackID       int    `json:"trackId"`
 	Name          string `json:"name"`
 	Artist        string `json:"artist"`
 	Album         string `json:"album"`
@@ -17,23 +17,23 @@ type Track struct {
 	Genre         string `json:"genre"`
 	Kind          string `json:"kind"`
 	Size          int64  `json:"size"`
-	TotalTime     int    `json:"total_time"`
-	TrackNumber   int    `json:"track_number"`
+	TotalTime     int    `json:"totalTime"`
+	TrackNumber   int    `json:"trackNumber"`
 	Year          int    `json:"year"`
 	BPM           int    `json:"bpm"`
-	DateModified  string `json:"date_modified"`
-	DateAdded     string `json:"date_added"`
-	BitRate       int    `json:"bit_rate"`
-	SampleRate    int    `json:"sample_rate"`
-	PlayCount     int    `json:"play_count"`
-	PlayDate      int64  `json:"play_date"`
-	PlayDateUTC   string `json:"play_date_utc"`
-	SkipCount     int    `json:"skip_count"`
-	SkipDate      string `json:"skip_date"`
-	ReleaseDate   string `json:"release_date"`
+	DateModified  string `json:"dateModified"`
+	DateAdded     string `json:"dateAdded"`
+	BitRate       int    `json:"bitRate"`
+	SampleRate    int    `json:"sampleRate"`
+	PlayCount     int    `json:"playCount"`
+	PlayDate      int64  `json:"playDate"`
+	PlayDateUTC   string `json:"playDateUTC"`
+	SkipCount     int    `json:"skipCount"`
+	SkipDate      string `json:"skipDate"`
+	ReleaseDate   string `json:"releaseDate"`
 	Normalization int    `json:"normalization"`
-	PersistentID  string `json:"persistent_id"`
-	TrackType     string `json:"track_type"`
+	PersistentID  string `json:"persistentId"`
+	TrackType     string `json:"trackType"`
 	Location      string `json:"location"`
 }
 
@@ -104,7 +104,7 @@ func CreateTrack(d *Dict) (Track, error) {
 
 func (t Track) String() string {
 	var buf bytes.Buffer
-	w := tabwriter.NewWriter(&buf, 0, 4, 2, ' ', 0)
+	w := new(tabwriter.Writer).Init(&buf, 0, 4, 2, ' ', 0)
 
 	fmt.Fprintf(w, "🎵 TRACK INFO\t\n")
 	fmt.Fprintf(w, "-------------\t\n")
