@@ -31,46 +31,32 @@ make build GOOS=linux GOARCH=amd64
 To build a single command under a name of your choice:
 
 ```sh
-make build-one CMD=parse-mp3 NAME=mp3info
+make build-one CMD=parse-audio NAME=audioinfo
 ```
 
 ## Commands
 
-### mp3info (`cmd/parse-mp3`)
+### audioinfo (`cmd/parse-audio`)
 
-Parses the ID3 tag of a single mp3 file and prints the track as JSON.
-
-```sh
-bin/mp3info -path song.mp3
-bin/mp3info -path song.mp3 -output track.json
-```
-
-| Flag      | Description                                  |
-|-----------|----------------------------------------------|
-| `-path`   | Path to the mp3 file (required)              |
-| `-output` | Write the JSON to this file instead of stdout |
-
-### m4ainfo (`cmd/parse-m4a`)
-
-Parses iTunes metadata and audio properties from a single M4A file and prints the track as JSON.
+Parses a single mp3 or M4A file and prints the track as JSON. The parser is chosen from the file extension: `.mp3` reads the ID3 tag, `.m4a` reads iTunes metadata and audio properties.
 
 ```sh
-bin/m4ainfo -path song.m4a
-bin/m4ainfo -path song.m4a -output track.json
+bin/audioinfo -path song.mp3
+bin/audioinfo -path song.m4a -output track.json
 ```
 
-| Flag      | Description                                  |
-|-----------|----------------------------------------------|
-| `-path`   | Path to the M4A file (required)              |
-| `-output` | Write the JSON to this file instead of stdout |
+| Flag      | Description                                       |
+|-----------|---------------------------------------------------|
+| `-path`   | Path to the `.mp3` or `.m4a` file (required)      |
+| `-output` | Write the JSON to this file instead of stdout     |
 
-### parse-itunes
+### parse-itunes-library (`cmd/parse-itunes-library`)
 
 Reads an exported Apple Music `Library.xml`.
 
 ```sh
-bin/parse-itunes -path Library.xml          # validate that every track's file exists
-bin/parse-itunes -path Library.xml -write   # print all tracks as JSON
+bin/parse-itunes-library -path Library.xml          # validate that every track's file exists
+bin/parse-itunes-library -path Library.xml -write   # print all tracks as JSON
 ```
 
 | Flag     | Description                                              |

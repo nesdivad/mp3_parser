@@ -8,33 +8,33 @@ import (
 )
 
 type Track struct {
-	TrackID       int    `xml:"Track ID"`
-	Name          string `xml:"Name"`
-	Artist        string `xml:"Artist"`
-	Album         string `xml:"Album"`
-	Grouping      string `xml:"Grouping"`
-	Work          string `xml:"Work"`
-	Genre         string `xml:"Genre"`
-	Kind          string `xml:"Kind"`
-	Size          int64  `xml:"Size"`
-	TotalTime     int    `xml:"Total Time"`
-	TrackNumber   int    `xml:"Track Number"`
-	Year          int    `xml:"Year"`
-	BPM           int    `xml:"BPM"`
-	DateModified  string `xml:"Date Modified"`
-	DateAdded     string `xml:"Date Added"`
-	BitRate       int    `xml:"Bit Rate"`
-	SampleRate    int    `xml:"Sample Rate"`
-	PlayCount     int    `xml:"Play Count"`
-	PlayDate      int64  `xml:"Play Date"`
-	PlayDateUTC   string `xml:"Play Date UTC"`
-	SkipCount     int    `xml:"Skip Count"`
-	SkipDate      string `xml:"Skip Date"`
-	ReleaseDate   string `xml:"Release Date"`
-	Normalization int    `xml:"Normalization"`
-	PersistentID  string `xml:"Persistent ID"`
-	TrackType     string `xml:"Track Type"`
-	Location      string `xml:"Location"`
+	TrackID       int    `json:"trackId"`
+	Name          string `json:"name"`
+	Artist        string `json:"artist"`
+	Album         string `json:"album"`
+	Grouping      string `json:"grouping"`
+	Work          string `json:"work"`
+	Genre         string `json:"genre"`
+	Kind          string `json:"kind"`
+	Size          int64  `json:"size"`
+	TotalTime     int    `json:"totalTime"`
+	TrackNumber   int    `json:"trackNumber"`
+	Year          int    `json:"year"`
+	BPM           int    `json:"bpm"`
+	DateModified  string `json:"dateModified"`
+	DateAdded     string `json:"dateAdded"`
+	BitRate       int    `json:"bitRate"`
+	SampleRate    int    `json:"sampleRate"`
+	PlayCount     int    `json:"playCount"`
+	PlayDate      int64  `json:"playDate"`
+	PlayDateUTC   string `json:"playDateUTC"`
+	SkipCount     int    `json:"skipCount"`
+	SkipDate      string `json:"skipDate"`
+	ReleaseDate   string `json:"releaseDate"`
+	Normalization int    `json:"normalization"`
+	PersistentID  string `json:"persistentId"`
+	TrackType     string `json:"trackType"`
+	Location      string `json:"location"`
 }
 
 func CreateTrack(d *Dict) (Track, error) {
@@ -104,7 +104,7 @@ func CreateTrack(d *Dict) (Track, error) {
 
 func (t Track) String() string {
 	var buf bytes.Buffer
-	w := tabwriter.NewWriter(&buf, 0, 4, 2, ' ', 0)
+	w := new(tabwriter.Writer).Init(&buf, 0, 4, 2, ' ', 0)
 
 	fmt.Fprintf(w, "🎵 TRACK INFO\t\n")
 	fmt.Fprintf(w, "-------------\t\n")
