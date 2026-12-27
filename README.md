@@ -14,7 +14,7 @@ Not supported yet: ID3v2.2, ID3v1, and tags with an extended header.
 
 ## Requirements
 
-- Go 1.26 or newer
+- Go 1.27 or newer
 
 ## Build
 
